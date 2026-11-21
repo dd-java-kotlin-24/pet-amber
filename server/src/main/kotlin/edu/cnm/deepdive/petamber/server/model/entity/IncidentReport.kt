@@ -23,39 +23,22 @@ import kotlin.time.Instant
 
 @Entity
 @Table(
-    name = "pet_report",
+    name = "incident_report",
     indexes = [
         Index(columnList = "status"),
         Index(columnList = "last_seen_timestamp"),
-        Index(columnList = "last_seen_latitude, last_seen_longitude")
+        Index(columnList = "last_seen_latitude, last_seen_longitude"),
+        Index(columnList = "pet_id")
     ]
 )
-class PetReport(
+class IncidentReport(
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "owner_id", nullable = false, updatable = false)
-    var owner: UserProfile,
+    @JoinColumn(name = "pet_id", nullable = false, updatable = false)
+    var pet: PetId,
 
     @Column(name = "pet_name", nullable = false, length = 100)
     var petName: String,
-
-    @Column(nullable = false, length = 50)
-    var species: String,
-
-    @Column(nullable = true, length = 100)
-    var breed: String? = null,
-
-    @Column(name = "color_markings", nullable = false, length = 255)
-    var colorMarkings: String,
-
-    @Column(name = "collar_description", nullable = true, length = 255)
-    var collarDescription: String? = null,
-
-    @Column(name = "is_microchipped", nullable = false)
-    var isMicrochipped: Boolean = false,
-
-    @Column(name = "photo_url", nullable = true, length = 1024)
-    var photoUrl: String? = null,
 
     @Column(name = "last_seen_timestamp", nullable = false)
     var lastSeenTimestamp: Instant,
@@ -80,7 +63,7 @@ class PetReport(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "pet_report_id", nullable = false, updatable = false)
+    @Column(name = "incident_report_id", nullable = false, updatable = false)
     var id: Long? = null
 
     @Column(name = "external_key", nullable = false, updatable = false, unique = true)
@@ -95,19 +78,19 @@ class PetReport(
     open var updated: Instant? = null
 
     @OneToMany(
-        mappedBy = "petReport",
+        mappedBy = "incidentReport",
         fetch = FetchType.LAZY,
         cascade = [CascadeType.ALL],
         orphanRemoval = true
     )
     @OrderBy("joined DESC")
-    private val _squadMemberships: MutableList<SquadMembership> = mutableListOf()
+    private val _squads: MutableList<Squad> = mutableListOf()
 
-    val squadMemberships: List<SquadMembership>
-        get() = _squadMemberships.toList()
+    val squads: List<Squad>
+        get() = _squads.toList()
 
     @OneToMany(
-        mappedBy = "petReport",
+        mappedBy = "incidentReport",
         fetch = FetchType.LAZY,
         cascade = [CascadeType.ALL],
         orphanRemoval = true

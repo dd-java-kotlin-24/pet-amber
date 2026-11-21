@@ -23,25 +23,29 @@ def generate_png():
     draw.text((800, 86), "Authors: Roman Tissera (RomanHT) & Kristen Ekedal (KEKEdal) • Numbered Key Notation (FK1, FK2, UQ1..)", fill=(217, 119, 6), font=font_body_bold, anchor="mt")
 
     # Connectors
-    # User -> PetReport
-    draw.line([(370, 230), (720, 230)], fill=(56, 189, 248), width=3)
-    draw.text((545, 212), "owns (1 : 0..*)", fill=(125, 211, 252), font=font_body_bold, anchor="mm")
+    # 1. User -> Pet_Id
+    draw.line([(370, 230), (480, 230)], fill=(56, 189, 248), width=3)
+    draw.text((425, 215), "owns (1 : 0..*)", fill=(125, 211, 252), font=font_body_bold, anchor="mm")
 
-    # User -> Squad (routed clear of notation key box)
-    draw.line([(370, 330), (580, 330), (580, 540), (720, 540)], fill=(129, 140, 248), width=2)
-    draw.text((475, 320), "joins (1 : 0..*)", fill=(165, 180, 252), font=font_body_bold, anchor="mm")
+    # 2. Pet_Id -> Incident_Report
+    draw.line([(810, 230), (930, 230)], fill=(52, 211, 153), width=3)
+    draw.text((870, 215), "involves (1 : 0..*)", fill=(110, 231, 183), font=font_body_bold, anchor="mm")
 
-    # PetReport -> Sighting
-    draw.line([(1020, 280), (1180, 280), (1180, 730), (1020, 730)], fill=(45, 212, 191), width=2)
-    draw.text((1180, 505), "tracks (1 : 0..*)", fill=(94, 234, 212), font=font_body_bold, anchor="mm")
+    # 3. User -> Squad
+    draw.line([(370, 340), (430, 340), (430, 640), (480, 640)], fill=(129, 140, 248), width=2)
+    draw.text((410, 480), "joins (1 : 0..*)", fill=(165, 180, 252), font=font_body_bold, anchor="mm")
 
-    # Sighting -> Corroboration
-    draw.line([(720, 780), (370, 780)], fill=(192, 132, 252), width=2)
-    draw.text((545, 765), "verifies (1 : 0..*)", fill=(216, 180, 254), font=font_body_bold, anchor="mm")
+    # 4. Incident_Report -> Squad
+    draw.line([(930, 460), (860, 460), (860, 640), (810, 640)], fill=(245, 158, 11), width=2)
+    draw.text((885, 550), "mobilizes", fill=(252, 211, 77), font=font_body_bold, anchor="mm")
 
-    # User -> Corroboration (routed on left flank)
-    draw.line([(70, 360), (35, 360), (35, 750), (70, 750)], fill=(129, 140, 248), width=2)
-    draw.text((22, 550), "confirms (1 : 0..*)", fill=(199, 210, 254), font=font_small, anchor="mm")
+    # 5. Incident_Report -> Sighting
+    draw.line([(1100, 520), (1100, 570)], fill=(45, 212, 191), width=3)
+    draw.text((1145, 545), "tracks", fill=(94, 234, 212), font=font_body_bold, anchor="mm")
+
+    # 6. User -> Sighting (spots)
+    draw.line([(370, 290), (450, 290), (450, 830), (930, 830)], fill=(56, 189, 248), width=2)
+    draw.text((690, 815), "spots (1 : 0..*)", fill=(125, 211, 252), font=font_body_bold, anchor="mm")
 
     # Helper function to draw an entity card
     def draw_card(x, y, w, h, header_bg, title, fields):
@@ -67,7 +71,7 @@ def generate_png():
             draw.text((x + w - 12, cur_y), col_type, fill=(148, 163, 184), font=font_body, anchor="ra")
             cur_y += 22
 
-    # 1. USER_PROFILE (Numbered keys: PK un-numbered, UQ1, UQ2, UQ3)
+    # 1. USER_PROFILE
     user_fields = [
         ("PK", "user_profile_id", "BIGINT IDENTITY"),
         ("UQ1", "external_key", "UUID NOT NULL"),
@@ -78,40 +82,52 @@ def generate_png():
         ("", "phone_number", "VARCHAR(30)"),
         ("", "created", "TIMESTAMPTZ NN")
     ]
-    draw_card(70, 130, 300, 260, (30, 58, 138), "USER_PROFILE (user_profile)", user_fields)
+    draw_card(50, 130, 320, 260, (30, 58, 138), "USER_PROFILE (user_profile)", user_fields)
 
-    # 2. PET_REPORT (Numbered keys: PK un-numbered, UQ1, FK1)
+    # 2. PET_ID
     pet_fields = [
-        ("PK", "pet_report_id", "BIGINT IDENTITY"),
+        ("PK", "pet_id", "BIGINT IDENTITY"),
         ("UQ1", "external_key", "UUID NOT NULL"),
         ("FK1", "owner_id", "BIGINT (CASCADE)"),
         ("", "pet_name", "VARCHAR(100) NN"),
         ("", "species / breed", "VARCHAR(50)/(100)"),
         ("", "color_markings", "VARCHAR(255) NN"),
+        ("", "collar_description", "VARCHAR(255)"),
         ("", "is_microchipped", "BOOLEAN NN"),
         ("ATT", "photo_url (Cloud)", "VARCHAR(1024)"),
+        ("", "created / updated", "TIMESTAMPTZ NN")
+    ]
+    draw_card(480, 130, 330, 320, (4, 120, 87), "PET_ID (pet_id)", pet_fields)
+
+    # 3. INCIDENT_REPORT
+    incident_fields = [
+        ("PK", "incident_report_id", "BIGINT IDENTITY"),
+        ("UQ1", "external_key", "UUID NOT NULL"),
+        ("FK1", "pet_id", "BIGINT (CASCADE)"),
+        ("", "pet_name (Copy)", "VARCHAR(100) NN"),
         ("", "last_seen_timestamp", "TIMESTAMPTZ NN"),
         ("", "last_seen_coords", "DOUBLE PRECISION"),
         ("", "last_seen_address", "VARCHAR(255)"),
         ("", "status (Enum)", "ACTIVE|REUNITED"),
+        ("", "resolution_notes", "TEXT NULL"),
         ("", "created / updated", "TIMESTAMPTZ NN")
     ]
-    draw_card(720, 115, 300, 355, (180, 83, 9), "PET_REPORT (pet_report)", pet_fields)
+    draw_card(930, 130, 340, 330, (180, 83, 9), "INCIDENT_REPORT (incident_report)", incident_fields)
 
-    # 3. SQUAD_MEMBERSHIP (Numbered keys: PK un-numbered, FK1, FK2, separated lines)
+    # 4. SQUAD
     squad_fields = [
-        ("PK", "squad_membership_id", "BIGINT IDENTITY"),
+        ("PK", "squad_id", "BIGINT IDENTITY"),
         ("FK1", "user_id", "BIGINT UQ1 (CASCADE)"),
-        ("FK2", "pet_report_id", "BIGINT UQ1 (CASCADE)"),
+        ("FK2", "incident_report_id", "BIGINT UQ1 (CASCADE)"),
         ("", "joined / is_active", "TIMESTAMPTZ, BOOL")
     ]
-    draw_card(720, 495, 300, 145, (67, 56, 202), "SQUAD_MEMBERSHIP (squad)", squad_fields)
+    draw_card(480, 550, 330, 150, (67, 56, 202), "SQUAD (squad)", squad_fields)
 
-    # 4. SIGHTING (Numbered keys: PK un-numbered, UQ1, FK1, FK2, separated lines)
+    # 5. SIGHTING
     sighting_fields = [
         ("PK", "sighting_id", "BIGINT IDENTITY"),
         ("UQ1", "external_key", "UUID NOT NULL"),
-        ("FK1", "pet_report_id", "BIGINT (CASCADE)"),
+        ("FK1", "incident_report_id", "BIGINT (CASCADE)"),
         ("FK2", "spotter_id", "BIGINT (RESTRICT)"),
         ("ATT", "photo_url (Evidence)", "VARCHAR(1024)"),
         ("", "sighting_timestamp", "TIMESTAMPTZ NN"),
@@ -120,49 +136,48 @@ def generate_png():
         ("", "direction_notes", "VARCHAR(255)"),
         ("", "notes / created", "TEXT, TIMESTAMPTZ")
     ]
-    draw_card(720, 660, 300, 280, (15, 118, 110), "SIGHTING (sighting)", sighting_fields)
-
-    # 5. CORROBORATION (Numbered keys: PK un-numbered, FK1, FK2, separated lines)
-    corrob_fields = [
-        ("PK", "corroboration_id", "BIGINT IDENTITY"),
-        ("FK1", "sighting_id", "BIGINT UQ1 (CASCADE)"),
-        ("FK2", "user_id", "BIGINT UQ1 (CASCADE)"),
-        ("", "is_confirmed", "BOOLEAN NN"),
-        ("", "corroboration_notes", "VARCHAR(500)"),
-        ("", "created", "TIMESTAMPTZ NN")
-    ]
-    draw_card(70, 680, 300, 200, (109, 40, 217), "CORROBORATION (corroboration)", corrob_fields)
+    draw_card(930, 570, 340, 330, (15, 118, 110), "SIGHTING (sighting)", sighting_fields)
 
     # ==================== LEGEND / NOTATION KEY ====================
-    # Fully numbered keys: PK strictly un-numbered, FK1, FK2, UQ1, UQ2, UQ3
-    draw.rounded_rectangle([70, 415, 560, 650], radius=8, fill=(30, 41, 59), outline=(71, 85, 105), width=1)
-    draw.text((90, 428), "RELATIONAL ARCHITECTURE & NOTATION KEY", fill=(248, 250, 252), font=font_body_bold)
-    draw.line([(90, 444), (540, 444)], fill=(71, 85, 105), width=1)
+    draw.rounded_rectangle([50, 440, 440, 930], radius=8, fill=(30, 41, 59), outline=(71, 85, 105), width=1)
+    draw.text((70, 455), "RELATIONAL ARCHITECTURE & NOTATION KEY", fill=(248, 250, 252), font=font_body_bold)
+    draw.line([(70, 473), (420, 473)], fill=(71, 85, 105), width=1)
 
-    draw.text((90, 454), "PK", fill=(56, 189, 248), font=font_body_bold)
-    draw.text((125, 454), "Primary Key (Surrogate BIGINT IDENTITY - strictly un-numbered)", fill=(203, 213, 225), font=font_body)
+    draw.text((70, 485), "PK", fill=(56, 189, 248), font=font_body_bold)
+    draw.text((105, 485), "Primary Key (Surrogate BIGINT - un-numbered)", fill=(203, 213, 225), font=font_body)
 
-    draw.text((90, 472), "FK1", fill=(236, 72, 153), font=font_body_bold)
-    draw.text((125, 472), "Foreign Key 1 (Primary parent link: owner_id, pet_report_id, sighting_id)", fill=(203, 213, 225), font=font_body)
+    draw.text((70, 507), "FK1", fill=(236, 72, 153), font=font_body_bold)
+    draw.text((105, 507), "Foreign Key 1 (Target parent link: owner_id, pet_id)", fill=(203, 213, 225), font=font_body)
 
-    draw.text((90, 490), "FK2", fill=(236, 72, 153), font=font_body_bold)
-    draw.text((125, 490), "Foreign Key 2 (Secondary parent link: spotter_id, pet_report_id, user_id)", fill=(203, 213, 225), font=font_body)
+    draw.text((70, 529), "FK2", fill=(236, 72, 153), font=font_body_bold)
+    draw.text((105, 529), "Foreign Key 2 (Secondary parent link: incident_id, spotter)", fill=(203, 213, 225), font=font_body)
 
-    draw.text((90, 508), "UQ1", fill=(245, 158, 11), font=font_body_bold)
-    draw.text((125, 508), "Unique Key 1 (UUID external_key / Composite unique pair)", fill=(203, 213, 225), font=font_body)
+    draw.text((70, 551), "UQ1", fill=(245, 158, 11), font=font_body_bold)
+    draw.text((105, 551), "Unique Key 1 (UUID external_key / Composite pair)", fill=(203, 213, 225), font=font_body)
 
-    draw.text((90, 526), "UQ2", fill=(245, 158, 11), font=font_body_bold)
-    draw.text((125, 526), "Unique Key 2 (OAuth Google subject identifier: oauth_key)", fill=(203, 213, 225), font=font_body)
+    draw.text((70, 573), "UQ2", fill=(245, 158, 11), font=font_body_bold)
+    draw.text((105, 573), "Unique Key 2 (OAuth Google subject identifier)", fill=(203, 213, 225), font=font_body)
 
-    draw.text((90, 544), "UQ3", fill=(245, 158, 11), font=font_body_bold)
-    draw.text((125, 544), "Unique Key 3 (Unique user email address: email)", fill=(203, 213, 225), font=font_body)
+    draw.text((70, 595), "UQ3", fill=(245, 158, 11), font=font_body_bold)
+    draw.text((105, 595), "Unique Key 3 (Unique account email address)", fill=(203, 213, 225), font=font_body)
 
-    draw.line([(90, 560), (540, 560)], fill=(51, 65, 85), width=1)
+    draw.line([(70, 615), (420, 615)], fill=(51, 65, 85), width=1)
 
-    draw.text((90, 568), "Crow's Foot: ||--o{ = One to Zero-or-More (Strictly normalized 3NF)", fill=(148, 163, 184), font=font_small)
-    draw.text((90, 584), "Option A: Direct Cloud Photo URLs on PetReport & Sighting", fill=(148, 163, 184), font=font_small)
-    draw.text((90, 600), "Kotlin JPA: Mapped via @Entity, @Table, @Enumerated(STRING)", fill=(148, 163, 184), font=font_small)
-    draw.text((90, 616), "Target Database: PostgreSQL 16+ (H2 in Postgres compatibility mode)", fill=(56, 189, 248), font=font_small)
+    draw.text((70, 625), "Crow's Foot: ||--o{ = One to Zero-or-More (Strict 3NF)", fill=(148, 163, 184), font=font_small)
+    draw.text((70, 645), "Option A: Direct Cloud Photo URLs on PetId & Sighting", fill=(148, 163, 184), font=font_small)
+    draw.text((70, 665), "Entities: 5 Production JPA Classes (Idiomatic Kotlin)", fill=(148, 163, 184), font=font_small)
+    draw.text((70, 685), "Target DB: PostgreSQL 16+ (H2 in Postgres mode)", fill=(56, 189, 248), font=font_small)
+    draw.text((70, 705), "Branching: Hierarchical Slashes (feature/entities)", fill=(245, 158, 11), font=font_small)
+
+    draw.rounded_rectangle([65, 725, 425, 915], radius=6, fill=(15, 23, 42))
+    draw.text((75, 740), "Key Architecture Rules:", fill=(56, 189, 248), font=font_body_bold)
+    draw.text((75, 762), "• Pet_Id isolates biological pet identity", fill=(203, 213, 225), font=font_small)
+    draw.text((75, 782), "• Incident_Report copies pet_name for integrity", fill=(203, 213, 225), font=font_small)
+    draw.text((75, 802), "• Squad joins volunteers with composite UQ", fill=(203, 213, 225), font=font_small)
+    draw.text((75, 822), "• Sighting tracks direction & evidence photo", fill=(203, 213, 225), font=font_small)
+    draw.text((75, 842), "• Corroboration removed per product streamlining", fill=(203, 213, 225), font=font_small)
+    draw.text((75, 862), "• Numbered keys: PK unnumbered, FK1/2, UQ1/2/3", fill=(203, 213, 225), font=font_small)
+    draw.text((75, 882), "• Git convention: feature/entities (no spinal)", fill=(245, 158, 11), font=font_small)
 
     out_path = r"C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber\docs\img\erd.png"
     img.save(out_path, "PNG")

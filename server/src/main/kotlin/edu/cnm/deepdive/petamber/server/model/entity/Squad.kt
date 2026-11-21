@@ -16,27 +16,27 @@ import kotlin.time.Instant
 
 @Entity
 @Table(
-    name = "squad_membership",
+    name = "squad",
     uniqueConstraints = [
         UniqueConstraint(
-            name = "uq_squad_membership_user_report",
-            columnNames = ["user_id", "pet_report_id"]
+            name = "uq_squad_user_report",
+            columnNames = ["user_id", "incident_report_id"]
         )
     ],
     indexes = [
         Index(columnList = "user_id"),
-        Index(columnList = "pet_report_id")
+        Index(columnList = "incident_report_id")
     ]
 )
-class SquadMembership(
+class Squad(
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, updatable = false)
     var user: UserProfile,
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "pet_report_id", nullable = false, updatable = false)
-    var petReport: PetReport,
+    @JoinColumn(name = "incident_report_id", nullable = false, updatable = false)
+    var incidentReport: IncidentReport,
 
     @Column(name = "is_active", nullable = false)
     var isActive: Boolean = true
@@ -45,7 +45,7 @@ class SquadMembership(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "squad_membership_id", nullable = false, updatable = false)
+    @Column(name = "squad_id", nullable = false, updatable = false)
     var id: Long? = null
 
     @Column(nullable = false, updatable = false)

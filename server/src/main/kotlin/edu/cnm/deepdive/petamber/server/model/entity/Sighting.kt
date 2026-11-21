@@ -1,6 +1,5 @@
 package edu.cnm.deepdive.petamber.server.model.entity
 
-import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -12,8 +11,6 @@ import jakarta.persistence.Id
 import jakarta.persistence.Index
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
-import jakarta.persistence.OneToMany
-import jakarta.persistence.OrderBy
 import jakarta.persistence.PrePersist
 import jakarta.persistence.Table
 import org.hibernate.annotations.CreationTimestamp
@@ -24,7 +21,7 @@ import kotlin.time.Instant
 @Table(
     name = "sighting",
     indexes = [
-        Index(columnList = "pet_report_id"),
+        Index(columnList = "incident_report_id"),
         Index(columnList = "spotter_id"),
         Index(columnList = "sighting_timestamp"),
         Index(columnList = "latitude, longitude")
@@ -33,15 +30,12 @@ import kotlin.time.Instant
 class Sighting(
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "pet_report_id", nullable = false, updatable = false)
-    var petReport: PetReport,
+    @JoinColumn(name = "incident_report_id", nullable = false, updatable = false)
+    var incidentReport: IncidentReport,
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "spotter_id", nullable = false, updatable = false)
     var spotter: UserProfile,
-
-    @Column(name = "photo_url", nullable = true, length = 1024)
-    var photoUrl: String? = null,
 
     @Column(name = "sighting_timestamp", nullable = false)
     var sightingTimestamp: Instant,
@@ -51,6 +45,9 @@ class Sighting(
 
     @Column(nullable = false)
     var longitude: Double,
+
+    @Column(name = "photo_url", nullable = true, length = 1024)
+    var photoUrl: String? = null,
 
     @Column(name = "location_description", nullable = true, length = 255)
     var locationDescription: String? = null,
@@ -78,18 +75,6 @@ class Sighting(
     @Column(nullable = false, updatable = false)
     @CreationTimestamp
     open var created: Instant? = null
-
-    @OneToMany(
-        mappedBy = "sighting",
-        fetch = FetchType.LAZY,
-        cascade = [CascadeType.ALL],
-        orphanRemoval = true
-    )
-    @OrderBy("created DESC")
-    private val _corroborations: MutableList<Corroboration> = mutableListOf()
-
-    val corroborations: List<Corroboration>
-        get() = _corroborations.toList()
 
     @PrePersist
     fun generateFieldValues() {
