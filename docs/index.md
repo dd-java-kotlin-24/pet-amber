@@ -75,65 +75,8 @@ The following enhancements represent organic extensions to the core architecture
 
 * [**Pet Amber Server ERD Specification (PDF)**](pdf/Pet_Amber_Server_ERD_Specification.pdf) — Complete 2-page specification covering relational schema matrices, multiplicity, 3NF multi-user cascade behaviors, and data dictionary.
 * [**Executable PostgreSQL DDL Script**](sql/ddl.sql) — Clean executable database definition statements with check constraints, foreign keys, and indices.
-* [**Visual Vector Diagram (SVG)**](img/erd.svg) | [**High-Resolution Diagram (PNG)**](img/erd.png)
+* [**High-Resolution Diagram (PNG)**](img/erd.png)
 
 ### Visual Schema (Crow's Foot Notation)
 
 ![Pet Amber Server ERD](img/erd.svg)
-
-### Mermaid ERD Source Code
-
-```mermaid
-erDiagram
-  USER_PROFILE ||--o{ ALERT : "owns (1 : 0..*)"
-  ALERT ||--o{ SIGHTING : "tracks (1 : 0..*)"
-  USER_PROFILE ||--o{ SIGHTING : "spots (1 : 0..*)"
-
-  USER_PROFILE {
-    BIGINT user_profile_id PK "IDENTITY"
-    UUID external_key UQ1 "NOT NULL, UNIQUE"
-    VARCHAR oauth_key UQ2 "Google sub NOT NULL, UNIQUE"
-    VARCHAR email UQ3 "NOT NULL, UNIQUE"
-    VARCHAR display_name "NOT NULL"
-    VARCHAR avatar_url "NULL"
-    VARCHAR phone_number "NULL"
-    DOUBLE_PRECISION latitude "NULL (non-unique)"
-    DOUBLE_PRECISION longitude "NULL (non-unique)"
-    TIMESTAMPTZ created "NOT NULL DEFAULT CURRENT_TIMESTAMP"
-  }
-  ALERT {
-    BIGINT alert_id PK "IDENTITY"
-    UUID external_key UQ1 "NOT NULL, UNIQUE"
-    BIGINT owner_id FK1 "REFERENCES user_profile (CASCADE)"
-    VARCHAR pet_name "NOT NULL"
-    VARCHAR species "NOT NULL"
-    VARCHAR breed "NULL"
-    VARCHAR color_markings "NOT NULL"
-    VARCHAR collar_description "NULL"
-    BOOLEAN is_microchipped "NOT NULL DEFAULT FALSE"
-    VARCHAR photo_url "NULL (Cloud Storage Image)"
-    TIMESTAMPTZ last_seen_timestamp "NOT NULL"
-    DOUBLE_PRECISION last_seen_latitude "NOT NULL"
-    DOUBLE_PRECISION last_seen_longitude "NOT NULL"
-    VARCHAR last_seen_address "NULL"
-    VARCHAR status "NOT NULL (ACTIVE_SEARCH | REUNITED | CLOSED)"
-    TEXT resolution_notes "NULL"
-    TIMESTAMPTZ created "NOT NULL"
-    TIMESTAMPTZ updated "NOT NULL"
-  }
-  SIGHTING {
-    BIGINT sighting_id PK "IDENTITY"
-    UUID external_key UQ1 "NOT NULL, UNIQUE"
-    BIGINT alert_id FK1 "REFERENCES alert (CASCADE)"
-    BIGINT spotter_id FK2 "REFERENCES user_profile (RESTRICT)"
-    VARCHAR photo_url "NULL (Evidence Image)"
-    TIMESTAMPTZ sighting_timestamp "NOT NULL"
-    DOUBLE_PRECISION latitude "NOT NULL"
-    DOUBLE_PRECISION longitude "NOT NULL"
-    VARCHAR location_description "NULL"
-    VARCHAR direction "Enum: NORTH..STATIONARY"
-    VARCHAR direction_notes "Free-form text"
-    TEXT notes "NULL"
-    TIMESTAMPTZ created "NOT NULL"
-  }
-```
