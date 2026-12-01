@@ -39,7 +39,13 @@ class UserProfile(
     var avatarUrl: String? = null,
 
     @Column(name = "phone_number", nullable = true, length = 30)
-    var phoneNumber: String? = null
+    var phoneNumber: String? = null,
+
+    @Column(nullable = true)
+    var latitude: Double? = null,
+
+    @Column(nullable = true)
+    var longitude: Double? = null
 
 ) {
 
@@ -62,22 +68,10 @@ class UserProfile(
         orphanRemoval = true
     )
     @OrderBy("created DESC")
-    private val _pets: MutableList<PetId> = mutableListOf()
+    private val _alerts: MutableList<Alert> = mutableListOf()
 
-    val pets: List<PetId>
-        get() = _pets.toList()
-
-    @OneToMany(
-        mappedBy = "user",
-        fetch = FetchType.LAZY,
-        cascade = [CascadeType.ALL],
-        orphanRemoval = true
-    )
-    @OrderBy("joined DESC")
-    private val _squads: MutableList<Squad> = mutableListOf()
-
-    val squads: List<Squad>
-        get() = _squads.toList()
+    val alerts: List<Alert>
+        get() = _alerts.toList()
 
     @OneToMany(
         mappedBy = "spotter",

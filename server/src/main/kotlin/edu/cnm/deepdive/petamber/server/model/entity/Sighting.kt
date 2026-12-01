@@ -21,7 +21,7 @@ import kotlin.time.Instant
 @Table(
     name = "sighting",
     indexes = [
-        Index(columnList = "incident_report_id"),
+        Index(columnList = "alert_id"),
         Index(columnList = "spotter_id"),
         Index(columnList = "sighting_timestamp"),
         Index(columnList = "latitude, longitude")
@@ -30,8 +30,8 @@ import kotlin.time.Instant
 class Sighting(
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "incident_report_id", nullable = false, updatable = false)
-    var incidentReport: IncidentReport,
+    @JoinColumn(name = "alert_id", nullable = false, updatable = false)
+    var alert: Alert,
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "spotter_id", nullable = false, updatable = false)
