@@ -1,0 +1,1522 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 1600 1020"
+   width="1600"
+   height="1020"
+   style="background:#0b1120; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;"
+   version="1.1"
+   id="svg160"
+   sodipodi:docname="erd.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview160"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showguides="false"
+     inkscape:zoom="0.62156863"
+     inkscape:cx="800.39432"
+     inkscape:cy="510"
+     inkscape:window-width="1440"
+     inkscape:window-height="878"
+     inkscape:window-x="-6"
+     inkscape:window-y="-6"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg160" />
+  <defs
+     id="defs10">
+    <linearGradient
+       id="grad-user"
+       x1="0%"
+       y1="0%"
+       x2="100%"
+       y2="100%">
+      <stop
+         offset="0%"
+         stop-color="#1e3a8a"
+         id="stop1" />
+      <stop
+         offset="100%"
+         stop-color="#0284c7"
+         id="stop2" />
+    </linearGradient>
+    <linearGradient
+       id="grad-pet"
+       x1="0%"
+       y1="0%"
+       x2="100%"
+       y2="100%">
+      <stop
+         offset="0%"
+         stop-color="#b45309"
+         id="stop3" />
+      <stop
+         offset="100%"
+         stop-color="#f59e0b"
+         id="stop4" />
+    </linearGradient>
+    <linearGradient
+       id="grad-sighting"
+       x1="0%"
+       y1="0%"
+       x2="100%"
+       y2="100%">
+      <stop
+         offset="0%"
+         stop-color="#0f766e"
+         id="stop5" />
+      <stop
+         offset="100%"
+         stop-color="#14b8a6"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="grad-squad"
+       x1="0%"
+       y1="0%"
+       x2="100%"
+       y2="100%">
+      <stop
+         offset="0%"
+         stop-color="#4338ca"
+         id="stop7" />
+      <stop
+         offset="100%"
+         stop-color="#6366f1"
+         id="stop8" />
+    </linearGradient>
+    <linearGradient
+       id="grad-corrob"
+       x1="0%"
+       y1="0%"
+       x2="100%"
+       y2="100%">
+      <stop
+         offset="0%"
+         stop-color="#6d28d9"
+         id="stop9" />
+      <stop
+         offset="100%"
+         stop-color="#8b5cf6"
+         id="stop10" />
+    </linearGradient>
+    <filter
+       id="shadow"
+       x="-0.0024936716"
+       y="-0.0051724138"
+       width="1.0035141"
+       height="1.0103448">
+      <feDropShadow
+         dx="0"
+         dy="6"
+         stdDeviation="8"
+         flood-color="#000000"
+         flood-opacity="0.5" />
+    </filter>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#grad-user"
+       id="linearGradient160"
+       x1="27.110883"
+       y1="335.65856"
+       x2="143.30038"
+       y2="451.84806"
+       gradientTransform="scale(2.5819889,0.38729833)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#grad-pet"
+       id="linearGradient161"
+       x1="278.8548"
+       y1="296.92872"
+       x2="395.0443"
+       y2="413.11822"
+       gradientTransform="scale(2.5819889,0.38729833)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#grad-squad"
+       id="linearGradient162"
+       x1="262.90683"
+       y1="1355.6133"
+       x2="372.45134"
+       y2="1465.1578"
+       gradientTransform="scale(2.7386128,0.36514837)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#grad-sighting"
+       id="linearGradient163"
+       x1="262.90683"
+       y1="1807.4844"
+       x2="372.45134"
+       y2="1917.029"
+       gradientTransform="scale(2.7386128,0.36514837)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#grad-corrob"
+       id="linearGradient164"
+       x1="25.560386"
+       y1="1862.2567"
+       x2="135.1049"
+       y2="1971.8012"
+       gradientTransform="scale(2.7386128,0.36514837)"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <!-- Title & Metadata -->
+  <text
+     x="800"
+     y="44"
+     text-anchor="middle"
+     font-size="28"
+     font-weight="bold"
+     fill="#f8fafc"
+     letter-spacing="1.5"
+     id="text10">PET AMBER · SERVER ENTITY-RELATIONSHIP DIAGRAM (ERD)</text>
+  <text
+     x="800"
+     y="73"
+     text-anchor="middle"
+     font-size="14"
+     fill="#94a3b8"
+     id="text11">PostgreSQL 3NF Relational Architecture • Spring Data JPA / Kotlin • Crow's Foot Notation</text>
+  <text
+     x="800"
+     y="95"
+     text-anchor="middle"
+     font-size="12"
+     fill="#d97706"
+     font-weight="600"
+     id="text12">Authors: Roman Tissera (RomanHT) &amp; Kristen Ekedal (Kekedal) • Numbered Key Notation (FK1, FK2, UQ1..)</text>
+  <!-- Connectors -->
+  <!-- USER -> INCIDENT_REPORT (owns) -->
+  <path
+     d="m 370,230 c 116.66667,0 233.33333,0 350,0"
+     stroke="#38bdf8"
+     stroke-width="2.5"
+     fill="none"
+     id="path12" />
+  <circle
+     cx="370"
+     cy="230"
+     r="4"
+     fill="#38bdf8"
+     id="circle12" />
+  <line
+     x1="380"
+     y1="220"
+     x2="380"
+     y2="240"
+     stroke="#38bdf8"
+     stroke-width="2.5"
+     id="line12" />
+  <line
+     x1="387"
+     y1="220"
+     x2="387"
+     y2="240"
+     stroke="#38bdf8"
+     stroke-width="2.5"
+     id="line13" />
+  <circle
+     cx="705"
+     cy="230"
+     r="4"
+     fill="none"
+     stroke="#38bdf8"
+     stroke-width="2"
+     id="circle13" />
+  <line
+     x1="720"
+     y1="230"
+     x2="705"
+     y2="220"
+     stroke="#38bdf8"
+     stroke-width="2.5"
+     id="line14" />
+  <line
+     x1="720"
+     y1="230"
+     x2="705"
+     y2="240"
+     stroke="#38bdf8"
+     stroke-width="2.5"
+     id="line15" />
+  <line
+     x1="720"
+     y1="220"
+     x2="720"
+     y2="240"
+     stroke="#38bdf8"
+     stroke-width="2.5"
+     id="line16" />
+  <text
+     x="545"
+     y="220"
+     text-anchor="middle"
+     font-size="11"
+     fill="#7dd3fc"
+     font-weight="600"
+     id="text16">owns (1 : 0..*)</text>
+  <!-- USER -> SQUAD (joins) -->
+  <path
+     d="m 370,330 c 70,0 140,0 210,0 0,70 0,140 0,210 46.66667,0 93.33333,0 140,0"
+     stroke="#818cf8"
+     stroke-width="2"
+     fill="none"
+     id="path16" />
+  <line
+     x1="380"
+     y1="323"
+     x2="380"
+     y2="337"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="line17" />
+  <line
+     x1="386"
+     y1="323"
+     x2="386"
+     y2="337"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="line18" />
+  <circle
+     cx="705"
+     cy="540"
+     r="4"
+     fill="none"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="circle18" />
+  <line
+     x1="720"
+     y1="540"
+     x2="705"
+     y2="532"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="line19" />
+  <line
+     x1="720"
+     y1="540"
+     x2="705"
+     y2="548"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="line20" />
+  <line
+     x1="720"
+     y1="532"
+     x2="720"
+     y2="548"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="line21" />
+  <text
+     x="475"
+     y="320"
+     text-anchor="middle"
+     font-size="11"
+     fill="#a5b4fc"
+     font-weight="600"
+     id="text21">joins (1 : 0..*)</text>
+  <!-- INCIDENT_REPORT -> SQUAD (mobilizes) -->
+  <path
+     d="m 870,470 c 0,8.33333 0,16.66667 0,25"
+     stroke="#f59e0b"
+     stroke-width="2"
+     fill="none"
+     id="path21" />
+  <line
+     x1="863"
+     y1="475"
+     x2="877"
+     y2="475"
+     stroke="#f59e0b"
+     stroke-width="2"
+     id="line22" />
+  <line
+     x1="863"
+     y1="480"
+     x2="877"
+     y2="480"
+     stroke="#f59e0b"
+     stroke-width="2"
+     id="line23" />
+  <circle
+     cx="870"
+     cy="488"
+     r="3"
+     fill="none"
+     stroke="#f59e0b"
+     stroke-width="1.5"
+     id="circle23" />
+  <line
+     x1="870"
+     y1="495"
+     x2="862"
+     y2="487"
+     stroke="#f59e0b"
+     stroke-width="2"
+     id="line24" />
+  <line
+     x1="870"
+     y1="495"
+     x2="878"
+     y2="487"
+     stroke="#f59e0b"
+     stroke-width="2"
+     id="line25" />
+  <!-- INCIDENT_REPORT -> SIGHTING (tracks) -->
+  <path
+     d="m 1020,280 c 53.3333,0 106.6667,0 160,0 0,150 0,300 0,450 -53.3333,0 -106.6667,0 -160,0"
+     stroke="#2dd4bf"
+     stroke-width="2"
+     fill="none"
+     id="path25" />
+  <line
+     x1="1028"
+     y1="273"
+     x2="1028"
+     y2="287"
+     stroke="#2dd4bf"
+     stroke-width="2"
+     id="line26" />
+  <line
+     x1="1034"
+     y1="273"
+     x2="1034"
+     y2="287"
+     stroke="#2dd4bf"
+     stroke-width="2"
+     id="line27" />
+  <circle
+     cx="1035"
+     cy="730"
+     r="4"
+     fill="none"
+     stroke="#2dd4bf"
+     stroke-width="2"
+     id="circle27" />
+  <line
+     x1="1020"
+     y1="730"
+     x2="1035"
+     y2="722"
+     stroke="#2dd4bf"
+     stroke-width="2"
+     id="line28" />
+  <line
+     x1="1020"
+     y1="730"
+     x2="1035"
+     y2="738"
+     stroke="#2dd4bf"
+     stroke-width="2"
+     id="line29" />
+  <line
+     x1="1020"
+     y1="722"
+     x2="1020"
+     y2="738"
+     stroke="#2dd4bf"
+     stroke-width="2"
+     id="line30" />
+  <text
+     x="1195"
+     y="505"
+     text-anchor="middle"
+     font-size="11"
+     fill="#5eead4"
+     font-weight="600"
+     transform="rotate(90, 1195, 505)"
+     id="text30">tracks (1 : 0..*)</text>
+  <!-- SIGHTING -> CORROBORATION (verifies) -->
+  <path
+     d="m 720,780 c -116.66667,0 -233.33333,0 -350,0"
+     stroke="#c084fc"
+     stroke-width="2"
+     fill="none"
+     id="path30" />
+  <line
+     x1="712"
+     y1="773"
+     x2="712"
+     y2="787"
+     stroke="#c084fc"
+     stroke-width="2"
+     id="line31" />
+  <line
+     x1="706"
+     y1="773"
+     x2="706"
+     y2="777"
+     stroke="#c084fc"
+     stroke-width="2"
+     id="line32" />
+  <circle
+     cx="385"
+     cy="780"
+     r="4"
+     fill="none"
+     stroke="#c084fc"
+     stroke-width="2"
+     id="circle32" />
+  <line
+     x1="370"
+     y1="780"
+     x2="385"
+     y2="772"
+     stroke="#c084fc"
+     stroke-width="2"
+     id="line33" />
+  <line
+     x1="370"
+     y1="780"
+     x2="385"
+     y2="788"
+     stroke="#c084fc"
+     stroke-width="2"
+     id="line34" />
+  <line
+     x1="370"
+     y1="772"
+     x2="370"
+     y2="788"
+     stroke="#c084fc"
+     stroke-width="2"
+     id="line35" />
+  <text
+     x="545"
+     y="770"
+     text-anchor="middle"
+     font-size="11"
+     fill="#d8b4fe"
+     font-weight="600"
+     id="text35">verifies (1 : 0..*)</text>
+  <!-- USER -> CORROBORATION (confirms, routed on left flank) -->
+  <path
+     d="m 70,360 c -18.368443,0.19812 -43.512328,-6.3792 -35,20.6997 0,123.1001 0,246.2002 0,369.3003 11.666667,0 23.333333,0 35,0"
+     stroke="#818cf8"
+     stroke-width="2"
+     fill="none"
+     id="path35" />
+  <line
+     x1="60"
+     y1="353"
+     x2="60"
+     y2="367"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="line36" />
+  <line
+     x1="53"
+     y1="353"
+     x2="53"
+     y2="367"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="line37" />
+  <circle
+     cx="55"
+     cy="750"
+     r="4"
+     fill="none"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="circle37" />
+  <line
+     x1="70"
+     y1="750"
+     x2="55"
+     y2="742"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="line38" />
+  <line
+     x1="70"
+     y1="750"
+     x2="55"
+     y2="758"
+     stroke="#818cf8"
+     stroke-width="2"
+     id="line39" />
+  <text
+     x="22"
+     y="550"
+     text-anchor="middle"
+     font-size="10.5"
+     fill="#c7d2fe"
+     font-weight="600"
+     transform="rotate(-90, 22, 550)"
+     id="text39">confirms (1 : 0..*)</text>
+  <!-- ==================== ENTITY 1: USER_PROFILE ==================== -->
+  <g
+     filter="url(#shadow)"
+     id="g60">
+    <rect
+       x="70"
+       y="130"
+       width="300"
+       height="275"
+       rx="10"
+       fill="#0f172a"
+       stroke="#334155"
+       stroke-width="1.5"
+       id="rect39" />
+    <path
+       d="m 70,130 c 100,0 200,0 300,0 -4.60093,13.35617 10.04316,45.95736 -8.8713,45 -97.0429,0 -194.0858,0 -291.1287,0 0,-15 0,-30 0,-45 z"
+       fill="url(#grad-user)"
+       rx="10"
+       id="path39"
+       style="fill:url(#linearGradient160)" />
+    <rect
+       x="70"
+       y="165"
+       width="300"
+       height="10"
+       fill="url(#grad-user)"
+       id="rect40" />
+    <text
+       x="220"
+       y="158"
+       text-anchor="middle"
+       font-size="15"
+       font-weight="bold"
+       fill="#ffffff"
+       id="text40">USER_PROFILE (user_profile)</text>
+    <text
+       x="80"
+       y="200"
+       font-size="11"
+       font-weight="bold"
+       fill="#38bdf8"
+       id="text41">PK</text>
+    <text
+       x="115"
+       y="200"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text42">user_profile_id</text>
+    <text
+       x="260"
+       y="200"
+       font-size="11"
+       fill="#94a3b8"
+       id="text43">BIGINT IDENTITY</text>
+    <text
+       x="80"
+       y="224"
+       font-size="11"
+       font-weight="bold"
+       fill="#f59e0b"
+       id="text44">UQ1</text>
+    <text
+       x="115"
+       y="224"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text45">external_key</text>
+    <text
+       x="260"
+       y="224"
+       font-size="11"
+       fill="#94a3b8"
+       id="text46">UUID NOT NULL</text>
+    <text
+       x="80"
+       y="248"
+       font-size="11"
+       font-weight="bold"
+       fill="#f59e0b"
+       id="text47">UQ2</text>
+    <text
+       x="115"
+       y="248"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text48">oauth_key</text>
+    <text
+       x="260"
+       y="248"
+       font-size="11"
+       fill="#94a3b8"
+       id="text49">VARCHAR(255) NN</text>
+    <text
+       x="80"
+       y="272"
+       font-size="11"
+       font-weight="bold"
+       fill="#f59e0b"
+       id="text50">UQ3</text>
+    <text
+       x="115"
+       y="272"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text51">email</text>
+    <text
+       x="260"
+       y="272"
+       font-size="11"
+       fill="#94a3b8"
+       id="text52">VARCHAR(255) NN</text>
+    <text
+       x="115"
+       y="296"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text53">display_name</text>
+    <text
+       x="260"
+       y="296"
+       font-size="11"
+       fill="#94a3b8"
+       id="text54">VARCHAR(100) NN</text>
+    <text
+       x="115"
+       y="320"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text55">avatar_url</text>
+    <text
+       x="260"
+       y="320"
+       font-size="11"
+       fill="#94a3b8"
+       id="text56">VARCHAR(1024)</text>
+    <text
+       x="115"
+       y="344"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text57">phone_number</text>
+    <text
+       x="260"
+       y="344"
+       font-size="11"
+       fill="#94a3b8"
+       id="text58">VARCHAR(30)</text>
+    <text
+       x="115"
+       y="368"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text59">created</text>
+    <text
+       x="260"
+       y="368"
+       font-size="11"
+       fill="#94a3b8"
+       id="text60">TIMESTAMPTZ NN</text>
+  </g>
+  <!-- ==================== ENTITY 2: INCIDENT_REPORT ==================== -->
+  <g
+     filter="url(#shadow)"
+     id="g90">
+    <rect
+       x="720"
+       y="115"
+       width="300"
+       height="355"
+       rx="10"
+       fill="#0f172a"
+       stroke="#334155"
+       stroke-width="1.5"
+       id="rect60" />
+    <path
+       d="m 720,115 c 100,0 200,0 300,0 -4.6009,13.35617 10.0432,45.95736 -8.8713,45 -97.0429,0 -194.0858,0 -291.1287,0 0,-15 0,-30 0,-45 z"
+       fill="url(#grad-pet)"
+       rx="10"
+       id="path60"
+       style="fill:url(#linearGradient161)" />
+    <rect
+       x="720"
+       y="150"
+       width="300"
+       height="10"
+       fill="url(#grad-pet)"
+       id="rect61" />
+    <text
+       x="870"
+       y="143"
+       text-anchor="middle"
+       font-size="15"
+       font-weight="bold"
+       fill="#ffffff"
+       id="text61">INCIDENT_REPORT (incident_report)</text>
+    <text
+       x="735"
+       y="184"
+       font-size="11"
+       font-weight="bold"
+       fill="#38bdf8"
+       id="text62">PK</text>
+    <text
+       x="765"
+       y="184"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text63">incident_report_id</text>
+    <text
+       x="910"
+       y="184"
+       font-size="11"
+       fill="#94a3b8"
+       id="text64">BIGINT IDENTITY</text>
+    <text
+       x="735"
+       y="204"
+       font-size="11"
+       font-weight="bold"
+       fill="#f59e0b"
+       id="text65">UQ1</text>
+    <text
+       x="765"
+       y="204"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text66">external_key</text>
+    <text
+       x="910"
+       y="204"
+       font-size="11"
+       fill="#94a3b8"
+       id="text67">UUID NOT NULL</text>
+    <!-- Numbered FK1 -->
+    <text
+       x="735"
+       y="224"
+       font-size="11"
+       font-weight="bold"
+       fill="#ec4899"
+       id="text68">FK1</text>
+    <text
+       x="765"
+       y="224"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text69">owner_id</text>
+    <text
+       x="910"
+       y="224"
+       font-size="11"
+       fill="#94a3b8"
+       id="text70">BIGINT (CASCADE)</text>
+    <text
+       x="765"
+       y="244"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text71">pet_name</text>
+    <text
+       x="910"
+       y="244"
+       font-size="11"
+       fill="#94a3b8"
+       id="text72">VARCHAR(100) NN</text>
+    <text
+       x="765"
+       y="264"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text73">species / breed</text>
+    <text
+       x="910"
+       y="264"
+       font-size="11"
+       fill="#94a3b8"
+       id="text74">VARCHAR(50)/(100)</text>
+    <text
+       x="765"
+       y="284"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text75">color_markings</text>
+    <text
+       x="910"
+       y="284"
+       font-size="11"
+       fill="#94a3b8"
+       id="text76">VARCHAR(255) NN</text>
+    <text
+       x="765"
+       y="304"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text77">is_microchipped</text>
+    <text
+       x="910"
+       y="304"
+       font-size="11"
+       fill="#94a3b8"
+       id="text78">BOOLEAN NN</text>
+    <text
+       x="765"
+       y="324"
+       font-size="11"
+       font-weight="600"
+       fill="#38bdf8"
+       id="text79">photo_url (Cloud)</text>
+    <text
+       x="910"
+       y="324"
+       font-size="11"
+       fill="#94a3b8"
+       id="text80">VARCHAR(1024)</text>
+    <text
+       x="765"
+       y="344"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text81">last_seen_timestamp</text>
+    <text
+       x="910"
+       y="344"
+       font-size="11"
+       fill="#94a3b8"
+       id="text82">TIMESTAMPTZ NN</text>
+    <text
+       x="765"
+       y="364"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text83">last_seen_coords</text>
+    <text
+       x="910"
+       y="364"
+       font-size="11"
+       fill="#94a3b8"
+       id="text84">DOUBLE PRECISION</text>
+    <text
+       x="765"
+       y="384"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text85">last_seen_address</text>
+    <text
+       x="910"
+       y="384"
+       font-size="11"
+       fill="#94a3b8"
+       id="text86">VARCHAR(255)</text>
+    <text
+       x="765"
+       y="404"
+       font-size="11"
+       fill="#fbbf24"
+       id="text87">status (Enum)</text>
+    <text
+       x="910"
+       y="404"
+       font-size="11"
+       fill="#94a3b8"
+       id="text88">ACTIVE|REUNITED</text>
+    <text
+       x="765"
+       y="424"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text89">created / updated</text>
+    <text
+       x="910"
+       y="424"
+       font-size="11"
+       fill="#94a3b8"
+       id="text90">TIMESTAMPTZ NN</text>
+  </g>
+  <!-- ==================== ENTITY 3: SQUAD (FK1, FK2) ==================== -->
+  <g
+     filter="url(#shadow)"
+     id="g102">
+    <rect
+       x="720"
+       y="495"
+       width="300"
+       height="145"
+       rx="10"
+       fill="#0f172a"
+       stroke="#334155"
+       stroke-width="1.5"
+       id="rect90" />
+    <path
+       d="m 720,495 c 100,0 200,0 300,0 -3.5911,14.67072 10.5449,47.06855 -14.7855,40 -95.0715,0 -190.143,0 -285.2145,0 0,-13.33333 0,-26.66667 0,-40 z"
+       fill="url(#grad-squad)"
+       rx="10"
+       id="path90"
+       style="fill:url(#linearGradient162)" />
+    <rect
+       x="720"
+       y="525"
+       width="300"
+       height="10"
+       fill="url(#grad-squad)"
+       id="rect91" />
+    <text
+       x="870"
+       y="520"
+       text-anchor="middle"
+       font-size="13"
+       font-weight="bold"
+       fill="#ffffff"
+       id="text91">SQUAD (squad)</text>
+    <text
+       x="735"
+       y="555"
+       font-size="11"
+       font-weight="bold"
+       fill="#38bdf8"
+       id="text92">PK</text>
+    <text
+       x="765"
+       y="555"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text93">squad_membership_id</text>
+    <text
+       x="910"
+       y="555"
+       font-size="11"
+       fill="#94a3b8"
+       id="text94">BIGINT IDENTITY</text>
+    <!-- Numbered FK1 -->
+    <text
+       x="735"
+       y="575"
+       font-size="11"
+       font-weight="bold"
+       fill="#ec4899"
+       id="text95">FK1</text>
+    <text
+       x="765"
+       y="575"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text96">user_id</text>
+    <text
+       x="910"
+       y="575"
+       font-size="11"
+       fill="#94a3b8"
+       id="text97">BIGINT UQ1 (CASCADE)</text>
+    <!-- Numbered FK2 -->
+    <text
+       x="735"
+       y="595"
+       font-size="11"
+       font-weight="bold"
+       fill="#ec4899"
+       id="text98">FK2</text>
+    <text
+       x="765"
+       y="595"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text99">pet_report_id</text>
+    <text
+       x="910"
+       y="595"
+       font-size="11"
+       fill="#94a3b8"
+       id="text100">BIGINT UQ1 (CASCADE)</text>
+    <text
+       x="765"
+       y="615"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text101">joined / is_active</text>
+    <text
+       x="910"
+       y="615"
+       font-size="11"
+       fill="#94a3b8"
+       id="text102">TIMESTAMPTZ, BOOL</text>
+  </g>
+  <!-- ==================== ENTITY 4: SIGHTING (UQ1, FK1, FK2) ==================== -->
+  <g
+     filter="url(#shadow)"
+     id="g127">
+    <rect
+       x="720"
+       y="660"
+       width="300"
+       height="280"
+       rx="10"
+       fill="#0f172a"
+       stroke="#334155"
+       stroke-width="1.5"
+       id="rect102" />
+    <path
+       d="m 720,660 c 100,0 200,0 300,0 -3.5911,14.67072 10.5449,47.06855 -14.7855,40 -95.0715,0 -190.143,0 -285.2145,0 0,-13.33333 0,-26.66667 0,-40 z"
+       fill="url(#grad-sighting)"
+       rx="10"
+       id="path102"
+       style="fill:url(#linearGradient163)" />
+    <rect
+       x="720"
+       y="690"
+       width="300"
+       height="10"
+       fill="url(#grad-sighting)"
+       id="rect103" />
+    <text
+       x="870"
+       y="685"
+       text-anchor="middle"
+       font-size="14"
+       font-weight="bold"
+       fill="#ffffff"
+       id="text103">SIGHTING (sighting)</text>
+    <text
+       x="735"
+       y="720"
+       font-size="11"
+       font-weight="bold"
+       fill="#38bdf8"
+       id="text104">PK</text>
+    <text
+       x="765"
+       y="720"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text105">sighting_id</text>
+    <text
+       x="910"
+       y="720"
+       font-size="11"
+       fill="#94a3b8"
+       id="text106">BIGINT IDENTITY</text>
+    <text
+       x="735"
+       y="740"
+       font-size="11"
+       font-weight="bold"
+       fill="#f59e0b"
+       id="text107">UQ1</text>
+    <text
+       x="765"
+       y="740"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text108">external_key</text>
+    <text
+       x="910"
+       y="740"
+       font-size="11"
+       fill="#94a3b8"
+       id="text109">UUID NOT NULL</text>
+    <!-- Numbered FK1 -->
+    <text
+       x="735"
+       y="760"
+       font-size="11"
+       font-weight="bold"
+       fill="#ec4899"
+       id="text110">FK1</text>
+    <text
+       x="765"
+       y="760"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text111">pet_report_id</text>
+    <text
+       x="910"
+       y="760"
+       font-size="11"
+       fill="#94a3b8"
+       id="text112">BIGINT (CASCADE)</text>
+    <!-- Numbered FK2 -->
+    <text
+       x="735"
+       y="780"
+       font-size="11"
+       font-weight="bold"
+       fill="#ec4899"
+       id="text113">FK2</text>
+    <text
+       x="765"
+       y="780"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text114">spotter_id</text>
+    <text
+       x="910"
+       y="780"
+       font-size="11"
+       fill="#94a3b8"
+       id="text115">BIGINT (RESTRICT)</text>
+    <text
+       x="765"
+       y="800"
+       font-size="11"
+       font-weight="600"
+       fill="#38bdf8"
+       id="text116">photo_url (Evidence)</text>
+    <text
+       x="910"
+       y="800"
+       font-size="11"
+       fill="#94a3b8"
+       id="text117">VARCHAR(1024)</text>
+    <text
+       x="765"
+       y="820"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text118">sighting_timestamp</text>
+    <text
+       x="910"
+       y="820"
+       font-size="11"
+       fill="#94a3b8"
+       id="text119">TIMESTAMPTZ NN</text>
+    <text
+       x="765"
+       y="840"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text120">latitude, longitude</text>
+    <text
+       x="910"
+       y="840"
+       font-size="11"
+       fill="#94a3b8"
+       id="text121">DOUBLE PRECISION</text>
+    <text
+       x="765"
+       y="860"
+       font-size="11"
+       fill="#5eead4"
+       id="text122">direction (Enum)</text>
+    <text
+       x="910"
+       y="860"
+       font-size="11"
+       fill="#94a3b8"
+       id="text123">COMPASS 8-WAY</text>
+    <text
+       x="765"
+       y="880"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text124">direction_notes</text>
+    <text
+       x="910"
+       y="880"
+       font-size="11"
+       fill="#94a3b8"
+       id="text125">VARCHAR(255)</text>
+    <text
+       x="765"
+       y="900"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text126">notes / created</text>
+    <text
+       x="910"
+       y="900"
+       font-size="11"
+       fill="#94a3b8"
+       id="text127">TEXT, TIMESTAMPTZ</text>
+  </g>
+  <!-- ==================== ENTITY 5: CORROBORATION (FK1, FK2) ==================== -->
+  <g
+     filter="url(#shadow)"
+     id="g143">
+    <rect
+       x="70"
+       y="680"
+       width="300"
+       height="200"
+       rx="10"
+       fill="#0f172a"
+       stroke="#334155"
+       stroke-width="1.5"
+       id="rect127" />
+    <path
+       d="m 70,680 c 100,0 200,0 300,0 -3.59111,14.67072 10.54489,47.06855 -14.7855,40 -95.0715,0 -190.143,0 -285.2145,0 0,-13.33333 0,-26.66667 0,-40 z"
+       fill="url(#grad-corrob)"
+       rx="10"
+       id="path127"
+       style="fill:url(#linearGradient164)" />
+    <rect
+       x="70"
+       y="710"
+       width="300"
+       height="10"
+       fill="url(#grad-corrob)"
+       id="rect128" />
+    <text
+       x="220"
+       y="705"
+       text-anchor="middle"
+       font-size="14"
+       font-weight="bold"
+       fill="#ffffff"
+       id="text128">CORROBORATION (corroboration)</text>
+    <text
+       x="80"
+       y="742"
+       font-size="11"
+       font-weight="bold"
+       fill="#38bdf8"
+       id="text129">PK</text>
+    <text
+       x="115"
+       y="742"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text130">corroboration_id</text>
+    <text
+       x="260"
+       y="742"
+       font-size="11"
+       fill="#94a3b8"
+       id="text131">BIGINT IDENTITY</text>
+    <!-- Numbered FK1 -->
+    <text
+       x="80"
+       y="764"
+       font-size="11"
+       font-weight="bold"
+       fill="#ec4899"
+       id="text132">FK1</text>
+    <text
+       x="115"
+       y="764"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text133">sighting_id</text>
+    <text
+       x="260"
+       y="764"
+       font-size="11"
+       fill="#94a3b8"
+       id="text134">BIGINT UQ1 (CASCADE)</text>
+    <!-- Numbered FK2 -->
+    <text
+       x="80"
+       y="786"
+       font-size="11"
+       font-weight="bold"
+       fill="#ec4899"
+       id="text135">FK2</text>
+    <text
+       x="115"
+       y="786"
+       font-size="11"
+       font-weight="600"
+       fill="#f1f5f9"
+       id="text136">user_id</text>
+    <text
+       x="260"
+       y="786"
+       font-size="11"
+       fill="#94a3b8"
+       id="text137">BIGINT UQ1 (CASCADE)</text>
+    <text
+       x="115"
+       y="808"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text138">is_confirmed</text>
+    <text
+       x="260"
+       y="808"
+       font-size="11"
+       fill="#94a3b8"
+       id="text139">BOOLEAN NN</text>
+    <text
+       x="115"
+       y="830"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text140">corroboration_notes</text>
+    <text
+       x="260"
+       y="830"
+       font-size="11"
+       fill="#94a3b8"
+       id="text141">VARCHAR(500)</text>
+    <text
+       x="115"
+       y="852"
+       font-size="11"
+       fill="#e2e8f0"
+       id="text142">created</text>
+    <text
+       x="260"
+       y="852"
+       font-size="11"
+       fill="#94a3b8"
+       id="text143">TIMESTAMPTZ NN</text>
+  </g>
+  <!-- Legend / Notation Key at Bottom Left (Fully Numbered Keys: PK un-numbered, FK1, FK2, UQ1, UQ2, UQ3) -->
+  <g
+     filter="url(#shadow)"
+     id="g160">
+    <rect
+       x="70"
+       y="415"
+       width="490"
+       height="245"
+       rx="8"
+       fill="#1e293b"
+       stroke="#475569"
+       stroke-width="1"
+       id="rect143" />
+    <text
+       x="90"
+       y="438"
+       font-size="12"
+       font-weight="bold"
+       fill="#f8fafc"
+       id="text144">RELATIONAL ARCHITECTURE &amp; NOTATION KEY</text>
+    <line
+       x1="90"
+       y1="446"
+       x2="540"
+       y2="446"
+       stroke="#475569"
+       stroke-width="1"
+       id="line144" />
+    <text
+       x="90"
+       y="465"
+       font-size="11"
+       font-weight="bold"
+       fill="#38bdf8"
+       id="text145"
+       style="fill:#6397ae;fill-opacity:0.83935744">PK</text>
+    <text
+       x="125"
+       y="465"
+       font-size="10.5"
+       fill="#cbd5e1"
+       id="text146">Primary Key (Surrogate BIGINT IDENTITY - strictly un-numbered)</text>
+    <text
+       x="90"
+       y="483"
+       font-size="11"
+       font-weight="bold"
+       fill="#ec4899"
+       id="text147">FK1</text>
+    <text
+       x="125"
+       y="483"
+       font-size="10.5"
+       fill="#cbd5e1"
+       id="text148">Foreign Key 1 (Primary parent link: owner_id, pet_report_id, sighting_id)</text>
+    <text
+       x="90"
+       y="501"
+       font-size="11"
+       font-weight="bold"
+       fill="#ec4899"
+       id="text149">FK2</text>
+    <text
+       x="125"
+       y="501"
+       font-size="10.5"
+       fill="#cbd5e1"
+       id="text150">Foreign Key 2 (Secondary parent link: spotter_id, pet_report_id, user_id)</text>
+    <text
+       x="90"
+       y="519"
+       font-size="11"
+       font-weight="bold"
+       fill="#f59e0b"
+       id="text151">UQ1</text>
+    <text
+       x="125"
+       y="519"
+       font-size="10.5"
+       fill="#cbd5e1"
+       id="text152">Unique Key 1 (Public UUID external_key / Composite unique pair)</text>
+    <text
+       x="90"
+       y="537"
+       font-size="11"
+       font-weight="bold"
+       fill="#f59e0b"
+       id="text153">UQ2</text>
+    <text
+       x="125"
+       y="537"
+       font-size="10.5"
+       fill="#cbd5e1"
+       id="text154">Unique Key 2 (OAuth Google subject identifier: oauth_key)</text>
+    <text
+       x="90"
+       y="555"
+       font-size="11"
+       font-weight="bold"
+       fill="#f59e0b"
+       id="text155">UQ3</text>
+    <text
+       x="125"
+       y="555"
+       font-size="10.5"
+       fill="#cbd5e1"
+       id="text156">Unique Key 3 (Unique user email address: email)</text>
+    <line
+       x1="90"
+       y1="565"
+       x2="540"
+       y2="565"
+       stroke="#334155"
+       stroke-width="1"
+       id="line156" />
+    <text
+       x="90"
+       y="580"
+       font-size="10"
+       fill="#94a3b8"
+       id="text157">Crow's Foot: ||--o{ = One to Zero-or-More (Strictly normalized 3NF)</text>
+    <text
+       x="90"
+       y="596"
+       font-size="10"
+       fill="#94a3b8"
+       id="text158">Option A: Direct Cloud Photo URLs on PetReport &amp; Sighting</text>
+    <text
+       x="90"
+       y="612"
+       font-size="10"
+       fill="#94a3b8"
+       id="text159">Kotlin JPA: Mapped via @Entity, @Table, @Enumerated(STRING)</text>
+    <text
+       x="90"
+       y="628"
+       font-size="10"
+       fill="#38bdf8"
+       id="text160">Target Database: PostgreSQL 16+ (H2 in Postgres compatibility mode)</text>
+  </g>
+</svg>
