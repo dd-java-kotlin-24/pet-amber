@@ -1,132 +1,182 @@
 import os
+from pathlib import Path
 
-def generate_svg():
-    path = r'C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber\docs\img\erd.svg'
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+SVG_HEADER = """<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1600" height="920" viewBox="0 0 1600 920"
+     xmlns="http://www.w3.org/2000/svg"
+     style="background:#1e1e1e;font-family:Arial,Helvetica,sans-serif;">
+  <defs>
+    <marker id="crowFoot" viewBox="0 0 10 10" refX="0" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#ff69b4"/>
+    </marker>
+    <marker id="arrowHead" viewBox="0 0 10 10" refX="10" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#00ffff"/>
+    </marker>
+  </defs>
+"""
 
-    W, H = 1600, 920
-    # colors
-    bg = '#0b1120'
-    card_bg = '#12192b'
-    card_border = '#334155'
-    header_bg = '#1e293b'
-    text_main = '#e2e8f0'
-    text_muted = '#94a3b8'
-    pk_color = '#22d3ee'
-    uq_color = '#fbbf24'
-    fk_color = '#f472b6'
-    line_color = '#64748b'
-    
-    # ... build svg parts
-    
-    def esc(s):
-        return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
-    
-    parts = []
-    parts.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">')
-    parts.append(f'<rect width="{W}" height="{H}" fill="{bg}"/>')
-    
-    # Title
-    parts.append(f'<text x="{W/2}" y="34" text-anchor="middle" fill="{text_main}" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="bold">{esc("PET AMBER · SERVER ENTITY-RELATIONSHIP DIAGRAM (ERD)")}</text>')
-    parts.append(f'<text x="{W/2}" y="56" text-anchor="middle" fill="#94a3b8" font-family="..." font-size="13">{esc(subtitle)}</text>')
-    parts.append(f'<text x="{W/2}" y="76" text-anchor="middle" fill="#64748b" font-family="..." font-size="12">{esc(authors)}</text>')
-    
-    # Entity card function
-    def entity_card(x, y, w, h, name, attrs):
-        # attrs: list of (badge, label, type_or_note)
-        # draw card
-        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" ry="10" fill="{card_bg}" stroke="{card_border}" stroke-width="2"/>')
-        # header
-        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="34" rx="10" ry="10" fill="{header_bg}"/>')
-        # header bottom straight line to avoid rounded bottom overlap? Actually rect with rx covers whole card, header rect overlaps. Better: header rect with no bottom radius? Simpler: draw full card rect, then header rect with same x,y,w,34 but no rx? It will cover top rounded corners. To keep rounded top, we can draw header rect with rx only top? SVG rect rx applies to all corners. Could draw header as rect x,y,w,34 with rx=10, then draw a rectangle over bottom edge to square it: rect x,y+34-? hmm.
-        # Simpler: draw card body rect with rx=10, then header rect x,y,w,34 with rx=0 but positioned at top, it will square the top corners. Not ideal.
-        # Alternative: draw card rect without header background, just a line under name. Or draw header as rect with rx=10 and then draw a rect over the bottom half of header to make it square: rect x, y+17, w, 17 fill header_bg. That squares bottom while keeping top rounded.
-        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="17" fill="{header_bg}"/>')
-        parts.append(f'<rect x="{x}" y="{y+17}" width="{w}" height="17" fill="{header_bg}"/>') # this squares bottom? Actually two rects stacked make full header with top rounded? No, first rect has top rounded but bottom square, second rect has top square bottom square. Combined they look like header with top rounded. Good enough.
-        # entity name
-        parts.append(f'<text x="{x+12}" y="{y+23}" fill="{text_main}" font-family="..." font-size="14" font-weight="bold">{esc(name)}</text>')
-        # attributes
-        row_h = 22
-        ay = y + 40
-        for badge, label, note in attrs:
-            # badge color
-            if badge == 'PK':
-                bcolor = pk_color
-                btext = 'PK'
-                tcolor = '#0b1120'
-            elif badge.startswith('UQ'):
-                bcolor = uq_color
-                btext = badge
-                tcolor = '#0b1120'
-            elif badge.startswith('FK'):
-                bcolor = fk_color
-                btext = badge
-                tcolor = '#0b1120'
-            else:
-                bcolor = 'none'
-                btext = ''
-                tcolor = text_main
-            # badge pill
-            if btext:
-                parts.append(f'<rect x="{x+12}" y="{ay-14}" width="26" height="16" rx="8" fill="{bcolor}"/>')
-                parts.append(f'<text x="{x+25}" y="{ay-3}" text-anchor="middle" fill="{tcolor}" font-family="..." font-size="11" font-weight="bold">{btext}</text>')
-                lx = x + 44
-            else:
-                lx = x + 12
-            parts.append(f'<text x="{lx}" y="{ay-3}" fill="{text_main}" font-family="Consolas, Monaco, monospace" font-size="12">{esc(label)}</text>')
-            if note:
-                parts.append(f'<text x="{x+w-12}" y="{ay-3}" text-anchor="end" fill="{text_muted}" font-family="Consolas, Monaco, monospace" font-size="11">{esc(note)}</text>')
-            ay += row_h
-    
-    # Define attributes
+SVG_FOOTER = "</svg>\n"
+
+# badge colors
+BADGE_COLORS = {
+    "PK": "#00ffff",   # cyan
+    "UQ1": "#ffbf00",  # amber
+    "UQ2": "#ffbf00",
+    "UQ3": "#ffbf00",
+    "FK1": "#ff69b4",  # pink
+    "FK2": "#ff69b4",
+}
+
+def _badge_svg(badge_type: str, x: int, y: int) -> str:
+    color = BADGE_COLORS.get(badge_type, "#888")
+    txt = badge_type
+    return (
+        f'<rect x="{x}" y="{y}" width="30" height="16" rx="3" fill="{color}" />'
+        f'<text x="{x+15}" y="{y+12}" fill="#000" font-size="10" text-anchor="middle">{txt}</text>'
+    )
+
+def _entity_svg(name: str, x: int, y: int, attrs: list) -> str:
+    # calculate height
+    line_h = 22
+    header_h = 30
+    height = header_h + line_h * len(attrs) + 10
+    width = 300
+    parts = [
+        f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="8" fill="#2b2b2b" stroke="#555"/>',
+        f'<text x="{x+15}" y="{y+22}" fill="#fff" font-size="16" font-weight="bold">{name}</text>',
+    ]
+    for i, (badge, field) in enumerate(attrs):
+        line_y = y + header_h + i * line_h
+        parts.append(_badge_svg(badge, x + 10, line_y))
+        parts.append(
+            f'<text x="{x+50}" y="{line_y+12}" fill="#fff" font-size="12">{field}</text>'
+        )
+    return "\n".join(parts)
+
+def _connector_svg(x1, y1, x2, y2, label, marker="crowFoot") -> str:
+    # simple straight line with marker at target
+    mid_x = (x1 + x2) / 2
+    return (
+        f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#ff69b4" stroke-width="2" '
+        f'marker-end="url(#{marker})"/>\n'
+        f'<text x="{mid_x}" y="{(y1+y2)/2 - 5}" fill="#fff" font-size="12" text-anchor="middle">{label}</text>'
+    )
+
+def generate_svg() -> None:
+    out_path = Path(r"C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber\docs\img\erd.svg")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    svg_parts = [SVG_HEADER]
+
+    # Title and subtitle
+    svg_parts.append(
+        '<text x="800" y="40" fill="#fff" font-size="24" text-anchor="middle" font-weight="bold">'
+        'PET AMBER · SERVER ENTITY-RELATIONSHIP DIAGRAM (ERD)</text>'
+    )
+    svg_parts.append(
+        '<text x="800" y="70" fill="#bbb" font-size="14" text-anchor="middle">'
+        'PostgreSQL 3NF Relational Architecture • Spring Data JPA / Kotlin • Path B (3 Entities)</text>'
+    )
+
+    # Entities
     user_attrs = [
-        ('PK', 'user_profile_id', ''),
-        ('UQ1', 'external_key', ''),
-        ('UQ2', 'oauth_key', ''),
-        ('UQ3', 'email', ''),
-        ('', 'display_name', ''),
-        ('', 'avatar_url', ''),
-        ('', 'phone_number', ''),
-        ('', 'latitude', '(NULL)'),
-        ('', 'longitude', '(NULL)'),
-        ('', 'created', ''),
+        ("PK", "user_profile_id"),
+        ("UQ1", "external_key"),
+        ("UQ2", "oauth_key"),
+        ("UQ3", "email"),
+        ("", "display_name"),
+        ("", "avatar_url"),
+        ("", "phone_number"),
+        ("", "latitude (NULL)"),
+        ("", "longitude (NULL)"),
+        ("", "created"),
     ]
     alert_attrs = [
-        ('PK', 'alert_id', ''),
-        ('UQ1', 'external_key', ''),
-        ('FK1', 'owner_id', '(user_profile)'),
-        ('', 'pet_name', ''),
-        ('', 'species', ''),
-        ('', 'breed', ''),
-        ('', 'color_markings', ''),
-        ('', 'collar_description', ''),
-        ('', 'is_microchipped', ''),
-        ('', 'photo_url', '(Cloud)'),
-        ('', 'last_seen_timestamp', ''),
-        ('', 'last_seen_latitude', ''),
-        ('', 'last_seen_longitude', ''),
-        ('', 'last_seen_address', ''),
-        ('', 'status', '(Enum)'),
-        ('', 'resolution_notes', ''),
-        ('', 'created', ''),
-        ('', 'updated', ''),
+        ("PK", "alert_id"),
+        ("UQ1", "external_key"),
+        ("FK1", "owner_id (user_profile)"),
+        ("", "pet_name"),
+        ("", "species"),
+        ("", "breed"),
+        ("", "color_markings"),
+        ("", "collar_description"),
+        ("", "is_microchipped"),
+        ("", "photo_url (Cloud)"),
+        ("", "last_seen_timestamp"),
+        ("", "last_seen_latitude"),
+        ("", "last_seen_longitude"),
+        ("", "last_seen_address"),
+        ("", "status (Enum)"),
+        ("", "resolution_notes"),
+        ("", "created"),
+        ("", "updated"),
     ]
     sighting_attrs = [
-        ('PK', 'sighting_id', ''),
-        ('UQ1', 'external_key', ''),
-        ('FK1', 'alert_id', '(alert)'),
-        ('FK2', 'spotter_id', '(user_profile)'),
-        ('', 'photo_url', '(Cloud)'),
-        ('', 'sighting_timestamp', ''),
-        ('', 'latitude', ''),
-        ('', 'longitude', ''),
-        ('', 'location_description', ''),
-        ('', 'direction', '(Enum)'),
-        ('', 'direction_notes', ''),
-        ('', 'notes', ''),
-        ('', 'created', ''),
+        ("PK", "sighting_id"),
+        ("UQ1", "external_key"),
+        ("FK1", "alert_id (alert)"),
+        ("FK2", "spotter_id (user_profile)"),
+        ("", "photo_url (Cloud)"),
+        ("", "sighting_timestamp"),
+        ("", "latitude"),
+        ("", "longitude"),
+        ("", "location_description"),
+        ("", "direction (Enum)"),
+        ("", "direction_notes"),
+        ("", "notes"),
+        ("", "created"),
     ]
-    
-    entity_card(70, 140, 420, 400, 'USER_PROFILE', user_attrs)
-    entity_card(960, 140, 570, 520, 'ALERT', alert_attrs)
-    entity_card(515, 500, 520, 340, 'SIGHTING', sighting_attrs)
+
+    svg_parts.append(_entity_svg("USER_PROFILE", 70, 140, user_attrs))
+    svg_parts.append(_entity_svg("ALERT", 960, 140, alert_attrs))
+    svg_parts.append(_entity_svg("SIGHTING", 540, 520, sighting_attrs))
+
+    # Connectors (center points of entities)
+    # USER_PROFILE -> ALERT
+    svg_parts.append(_connector_svg(
+        370, 250, 960, 250,
+        "owns (1 : 0..*)"
+    ))
+    # ALERT -> SIGHTING
+    svg_parts.append(_connector_svg(
+        1260, 340, 840, 520,
+        "tracks (1 : 0..*)"
+    ))
+    # USER_PROFILE -> SIGHTING
+    svg_parts.append(_connector_svg(
+        370, 340, 540, 520,
+        "spots (1 : 0..*)"
+    ))
+
+    # Relational Architecture & Notation Key box
+    key_x, key_y, key_w, key_h = 70, 480, 400, 380
+    svg_parts.append(
+        f'<rect x="{key_x}" y="{key_y}" width="{key_w}" height="{key_h}" rx="8" fill="#2b2b2b" stroke="#555"/>'
+    )
+    key_lines = [
+        "RELATIONAL ARCHITECTURE & NOTATION KEY",
+        "",
+        "PK  – Primary Key (cyan badge, un‑numbered)",
+        "UQ1 – Unique Constraint 1 (amber badge)",
+        "UQ2 – Unique Constraint 2 (amber badge)",
+        "UQ3 – Unique Constraint 3 (amber badge)",
+        "FK1 – Foreign Key 1 (pink badge)",
+        "FK2 – Foreign Key 2 (pink badge)",
+        "",
+        "Option A – Direct cloud photo URLs",
+        "PostgreSQL 16+ / H2",
+        "Branch feature / entities",
+    ]
+    for i, line in enumerate(key_lines):
+        svg_parts.append(
+            f'<text x="{key_x+15}" y="{key_y+25 + i*18}" fill="#fff" font-size="12">{line}</text>'
+        )
+
+    svg_parts.append(SVG_FOOTER)
+
+    out_path.write_text("\n".join(svg_parts), encoding="utf-8")
+
+if __name__ == "__main__":
+    generate_svg()
