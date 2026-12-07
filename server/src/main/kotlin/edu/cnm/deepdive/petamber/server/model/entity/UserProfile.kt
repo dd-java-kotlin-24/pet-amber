@@ -20,25 +20,32 @@ import kotlin.time.Instant
 @Table(
     name = "user_profile",
     indexes = [
-        Index(columnList = "created")
+        Index(columnList = "oauth_key"),
+        Index(columnList = "email")
     ]
 )
 class UserProfile(
 
-    @Column(name = "oauth_key", unique = true, nullable = false, updatable = false, length = 255)
+    @Column(name = "oauth_key", nullable = false, updatable = false, unique = true, length = 255)
     var oauthKey: String,
-
-    @Column(unique = true, nullable = false, length = 255)
-    var email: String,
 
     @Column(name = "display_name", nullable = false, length = 100)
     var displayName: String,
+
+    @Column(nullable = false, unique = true, length = 255)
+    var email: String,
 
     @Column(name = "avatar_url", nullable = true, length = 1024)
     var avatarUrl: String? = null,
 
     @Column(name = "phone_number", nullable = true, length = 30)
-    var phoneNumber: String? = null
+    var phoneNumber: String? = null,
+
+    @Column(nullable = true)
+    var latitude: Double? = null,
+
+    @Column(nullable = true)
+    var longitude: Double? = null
 
 ) {
 
@@ -61,44 +68,21 @@ class UserProfile(
         orphanRemoval = true
     )
     @OrderBy("created DESC")
-    private val _petReports: MutableList<PetReport> = mutableListOf()
+    private val _alerts: MutableList<Alert> = mutableListOf()
 
-    val petReports: List<PetReport>
-        get() = _petReports.toList()
-
-    @OneToMany(
-        mappedBy = "user",
-        fetch = FetchType.LAZY,
-        cascade = [CascadeType.ALL],
-        orphanRemoval = true
-    )
-    @OrderBy("joined DESC")
-    private val _squadMemberships: MutableList<SquadMembership> = mutableListOf()
-
-    val squadMemberships: List<SquadMembership>
-        get() = _squadMemberships.toList()
+    val alerts: List<Alert>
+        get() = _alerts.toList()
 
     @OneToMany(
         mappedBy = "spotter",
-        fetch = FetchType.LAZY
+        fetch = FetchType.LAZY,
+        cascade = [CascadeType.REFRESH]
     )
     @OrderBy("sightingTimestamp DESC")
     private val _sightings: MutableList<Sighting> = mutableListOf()
 
     val sightings: List<Sighting>
         get() = _sightings.toList()
-
-    @OneToMany(
-        mappedBy = "user",
-        fetch = FetchType.LAZY,
-        cascade = [CascadeType.ALL],
-        orphanRemoval = true
-    )
-    @OrderBy("created DESC")
-    private val _corroborations: MutableList<Corroboration> = mutableListOf()
-
-    val corroborations: List<Corroboration>
-        get() = _corroborations.toList()
 
     @PrePersist
     fun generateFieldValues() {

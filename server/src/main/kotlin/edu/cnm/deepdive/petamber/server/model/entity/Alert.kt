@@ -23,14 +23,15 @@ import kotlin.time.Instant
 
 @Entity
 @Table(
-    name = "pet_report",
+    name = "alert",
     indexes = [
+        Index(columnList = "owner_id"),
         Index(columnList = "status"),
         Index(columnList = "last_seen_timestamp"),
         Index(columnList = "last_seen_latitude, last_seen_longitude")
     ]
 )
-class PetReport(
+class Alert(
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false, updatable = false)
@@ -80,7 +81,7 @@ class PetReport(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "pet_report_id", nullable = false, updatable = false)
+    @Column(name = "alert_id", nullable = false, updatable = false)
     var id: Long? = null
 
     @Column(name = "external_key", nullable = false, updatable = false, unique = true)
@@ -95,19 +96,7 @@ class PetReport(
     open var updated: Instant? = null
 
     @OneToMany(
-        mappedBy = "petReport",
-        fetch = FetchType.LAZY,
-        cascade = [CascadeType.ALL],
-        orphanRemoval = true
-    )
-    @OrderBy("joined DESC")
-    private val _squadMemberships: MutableList<SquadMembership> = mutableListOf()
-
-    val squadMemberships: List<SquadMembership>
-        get() = _squadMemberships.toList()
-
-    @OneToMany(
-        mappedBy = "petReport",
+        mappedBy = "alert",
         fetch = FetchType.LAZY,
         cascade = [CascadeType.ALL],
         orphanRemoval = true
