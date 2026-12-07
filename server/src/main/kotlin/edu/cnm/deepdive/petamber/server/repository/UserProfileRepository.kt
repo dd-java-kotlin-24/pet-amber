@@ -13,21 +13,4 @@ interface UserProfileRepository : JpaRepository<UserProfile, Long> {
     fun findByEmail(email: String): UserProfile?
     fun findAllByOrderByDisplayNameAsc(): List<UserProfile>
 
-    @Modifying
-    @Query(
-        value = """
-            insert into user_profile (external_key, oauth_key, display_name, email, avatar_url, phone_number, created)
-            values (:externalKey, :oauthKey, :displayName, :email, :avatarUrl, :phoneNumber, current_timestamp)
-            on conflict (oauth_key) do nothing
-        """,
-        nativeQuery = true
-    )
-    fun insertIfOauthKeyAbsent(
-        @Param("externalKey") externalKey: UUID,
-        @Param("oauthKey") oauthKey: String,
-        @Param("displayName") displayName: String,
-        @Param("email") email: String,
-        @Param("avatarUrl") avatarUrl: String?,
-        @Param("phoneNumber") phoneNumber: String?
-    ): Int
 }
