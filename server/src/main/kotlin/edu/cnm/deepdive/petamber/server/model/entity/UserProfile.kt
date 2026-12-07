@@ -13,8 +13,8 @@ import jakarta.persistence.OrderBy
 import jakarta.persistence.PrePersist
 import jakarta.persistence.Table
 import org.hibernate.annotations.CreationTimestamp
+import java.time.Instant
 import java.util.UUID
-import kotlin.time.Instant
 
 @Entity
 @Table(

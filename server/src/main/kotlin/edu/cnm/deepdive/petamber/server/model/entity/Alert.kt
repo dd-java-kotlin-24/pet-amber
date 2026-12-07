@@ -18,8 +18,8 @@ import jakarta.persistence.PrePersist
 import jakarta.persistence.Table
 import org.hibernate.annotations.CreationTimestamp
 import org.hibernate.annotations.UpdateTimestamp
+import java.time.Instant
 import java.util.UUID
-import kotlin.time.Instant
 
 @Entity
 @Table(
