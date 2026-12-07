@@ -70,7 +70,8 @@ class UserProfile(
     @OneToMany(
         mappedBy = "spotter",
         fetch = FetchType.LAZY,
-        cascade = [CascadeType.REFRESH]
+        cascade = [CascadeType.ALL],
+        orphanRemoval = true
     )
     @OrderBy("sightingTimestamp DESC")
     private val _sightings: MutableList<Sighting> = mutableListOf()
