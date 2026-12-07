@@ -37,19 +37,22 @@ class Sighting(
     @JoinColumn(name = "spotter_id", nullable = false, updatable = false)
     var spotter: UserProfile,
 
-    @Column(name = "sighting_timestamp", nullable = false)
+    @Column(nullable = false, updatable = false)
     var sightingTimestamp: Instant,
 
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     var latitude: Double,
 
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     var longitude: Double,
 
-    @Column(name = "photo_url", nullable = true, length = 1024)
+    @Column(nullable = true, updatable = false, length = 255)
+    var address: String? = null,
+
+    @Column(nullable = true, updatable = false, length = 1024)
     var photoUrl: String? = null,
 
-    @Column(name = "location_description", nullable = true, length = 255)
+    @Column(nullable = true, updatable = false, length = 255)
     var locationDescription: String? = null,
 
     @Enumerated(EnumType.STRING)

@@ -58,18 +58,6 @@ class Alert(
     @Column(name = "photo_url", nullable = true, length = 1024)
     var photoUrl: String? = null,
 
-    @Column(name = "last_seen_timestamp", nullable = false)
-    var lastSeenTimestamp: Instant,
-
-    @Column(name = "last_seen_latitude", nullable = false)
-    var lastSeenLatitude: Double,
-
-    @Column(name = "last_seen_longitude", nullable = false)
-    var lastSeenLongitude: Double,
-
-    @Column(name = "last_seen_address", nullable = true, length = 255)
-    var lastSeenAddress: String? = null,
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     var status: Status = Status.ACTIVE_SEARCH,
