@@ -18,17 +18,15 @@ import jakarta.persistence.PrePersist
 import jakarta.persistence.Table
 import org.hibernate.annotations.CreationTimestamp
 import org.hibernate.annotations.UpdateTimestamp
+import java.time.Instant
 import java.util.UUID
-import kotlin.time.Instant
 
 @Entity
 @Table(
     name = "alert",
     indexes = [
         Index(columnList = "owner_id"),
-        Index(columnList = "status"),
-        Index(columnList = "last_seen_timestamp"),
-        Index(columnList = "last_seen_latitude, last_seen_longitude")
+        Index(columnList = "status")
     ]
 )
 class Alert(
@@ -57,18 +55,6 @@ class Alert(
 
     @Column(name = "photo_url", nullable = true, length = 1024)
     var photoUrl: String? = null,
-
-    @Column(name = "last_seen_timestamp", nullable = false)
-    var lastSeenTimestamp: Instant,
-
-    @Column(name = "last_seen_latitude", nullable = false)
-    var lastSeenLatitude: Double,
-
-    @Column(name = "last_seen_longitude", nullable = false)
-    var lastSeenLongitude: Double,
-
-    @Column(name = "last_seen_address", nullable = true, length = 255)
-    var lastSeenAddress: String? = null,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
