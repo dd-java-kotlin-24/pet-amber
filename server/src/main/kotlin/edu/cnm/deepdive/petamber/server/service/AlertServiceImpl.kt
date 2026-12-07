@@ -49,11 +49,11 @@ internal class AlertServiceImpl(private val repository: AlertRepository) : Alert
         repository.findByExternalKey(alertId) ?: throw NoSuchElementException()
 
     override fun findAlerts(
-        latitute: Double,
+        latitude: Double,
         longitude: Double,
         distance: Double
-    ): Set<Alert.Status> {
-        val latitudeRadians = Math.toRadians(latitute)
+    ): List<Alert> {
+        val latitudeRadians = Math.toRadians(latitude)
         return repository.findLatestSightingLocations().asSequence()
             .filter { location ->
                 val sightingLatitude = Math.toRadians(location.latitude)
@@ -66,8 +66,8 @@ internal class AlertServiceImpl(private val repository: AlertRepository) : Alert
                 val miles = 2 * EARTH_RADIUS_MILES * asin(sqrt(haversine.coerceIn(0.0, 1.0)))
                 miles <= distance
             }
-            .map { it.status }
-            .toSet()
+            .map { it.alert }
+            .toList()
     }
 
     @Transactional

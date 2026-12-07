@@ -34,11 +34,12 @@ interface AlertRepository : JpaRepository<Alert, Long> {
     ): List<Alert>
 
     @Query("""
-        select alert.status as status, sighting.latitude as latitude, sighting.longitude as longitude
-        from Sighting sighting join sighting.alert alert
+        select locatedAlert as alert, locatedAlert.status as status,
+               sighting.latitude as latitude, sighting.longitude as longitude
+        from Sighting sighting join sighting.alert locatedAlert
         where not exists (
             select 1 from Sighting later
-            where later.alert = alert and (
+            where later.alert = locatedAlert and (
                 later.sightingTimestamp > sighting.sightingTimestamp or
                 (later.sightingTimestamp = sighting.sightingTimestamp and later.id > sighting.id)
             )
@@ -47,6 +48,7 @@ interface AlertRepository : JpaRepository<Alert, Long> {
     fun findLatestSightingLocations(): List<SightingLocation>
 
     interface SightingLocation {
+        val alert: Alert
         val status: Alert.Status
         val latitude: Double
         val longitude: Double

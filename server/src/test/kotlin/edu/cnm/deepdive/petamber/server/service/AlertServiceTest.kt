@@ -72,24 +72,30 @@ class AlertServiceTest {
     }
 
     @Test
-    fun `nearby search uses fractional miles and returns distinct statuses`() {
+    fun `nearby search returns all matching alerts including those with the same status`() {
+        val second = Alert(owner, "Willow", "cat", colorMarkings = "white")
+        val reunited = Alert(owner, "Cedar", "cat", colorMarkings = "black", status = Alert.Status.REUNITED)
+        val outside = Alert(owner, "Birch", "cat", colorMarkings = "brown", status = Alert.Status.CLOSED)
         `when`(repository.findLatestSightingLocations()).thenReturn(
             listOf(
-                Location(Alert.Status.ACTIVE_SEARCH, 0.0, 0.0),
-                Location(Alert.Status.ACTIVE_SEARCH, 0.0, 0.001),
-                Location(Alert.Status.REUNITED, 0.0, 0.005),
-                Location(Alert.Status.CLOSED, 0.0, 0.01)
+                Location(stored, 0.0, 0.0),
+                Location(second, 0.0, 0.001),
+                Location(reunited, 0.0, 0.005),
+                Location(outside, 0.0, 0.01)
             )
         )
 
-        assertEquals(setOf(Alert.Status.ACTIVE_SEARCH, Alert.Status.REUNITED), service.findAlerts(0.0, 0.0, 0.5))
-        assertEquals(setOf(Alert.Status.ACTIVE_SEARCH), service.findAlerts(0.0, 0.0, 0.0))
-        assertEquals(emptySet<Alert.Status>(), service.findAlerts(1.0, 1.0, 0.5))
+        assertEquals(listOf(stored, second, reunited), service.findAlerts(latitude = 0.0, longitude = 0.0, distance = 0.5))
+        assertEquals(listOf(stored), service.findAlerts(0.0, 0.0, 0.0))
+        assertEquals(emptyList<Alert>(), service.findAlerts(1.0, 1.0, 0.5))
     }
 
     private data class Location(
-        override val status: Alert.Status,
+        override val alert: Alert,
         override val latitude: Double,
         override val longitude: Double
-    ) : AlertRepository.SightingLocation
+    ) : AlertRepository.SightingLocation {
+        override val status: Alert.Status
+            get() = alert.status
+    }
 }
