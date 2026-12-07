@@ -1,0 +1,29 @@
+server:
+  forward-headers-strategy: framework
+  port: 17171
+  servlet:
+    context-path: /pet-amber
+
+
+spring:
+  application:
+    name: service
+
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: "https://accounts.google.com"
+
+  web:
+    error:
+      include-message: always
+
+  servlet:
+    multipart:
+      max-request-size: 20MB
+      max-file-size: 10MB
