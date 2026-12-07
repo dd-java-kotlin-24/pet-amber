@@ -54,4 +54,12 @@ interface UserProfileService {
         requestor: UserProfile
     )
     // TODO: Add list for querying squad groups or volunteers at a later point.
+
+    /**
+     * Retrieves the user profile associated with the requestor.
+     *
+     * @return The existing [UserProfile].
+     */
+    fun getRequestor(): UserProfile
+
 }

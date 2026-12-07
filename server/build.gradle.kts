@@ -52,6 +52,9 @@ dependencies {
     implementation(libs.spring.boot.starter.hateoas)
     implementation(libs.jackson.kotlin)
     implementation(libs.postgresql)
+    implementation(libs.spring.boot.starter.security)
+    implementation(libs.spring.boot.oauth2.resource.server)
+    testImplementation(libs.spring.security.test)
     developmentOnly(libs.spring.boot.devtools)
 
 //    runtimeOnly(libs.h2)

@@ -2,6 +2,7 @@ package edu.cnm.deepdive.petamber.server.service
 
 import edu.cnm.deepdive.petamber.server.model.entity.UserProfile
 import edu.cnm.deepdive.petamber.server.repository.UserProfileRepository
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -46,6 +47,10 @@ internal class UserProfileServiceImpl(private val repository: UserProfileReposit
     @Transactional
     override fun deleteUserProfile(requestor: UserProfile) {
         repository.delete(getRequestorProfile(requestor))
+    }
+
+    override fun getRequestor(): UserProfile {
+        return SecurityContextHolder.getContext().authentication?.principal as UserProfile
     }
 
     private fun getRequestorProfile(requestor: UserProfile): UserProfile {
