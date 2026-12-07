@@ -26,9 +26,7 @@ import kotlin.time.Instant
     name = "alert",
     indexes = [
         Index(columnList = "owner_id"),
-        Index(columnList = "status"),
-        Index(columnList = "last_seen_timestamp"),
-        Index(columnList = "last_seen_latitude, last_seen_longitude")
+        Index(columnList = "status")
     ]
 )
 class Alert(
