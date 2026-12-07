@@ -49,11 +49,13 @@ dependencies {
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.data.jpa)
+    implementation(libs.spring.boot.starter.hateoas)
     implementation(libs.jackson.kotlin)
-
+    implementation(libs.postgresql)
     developmentOnly(libs.spring.boot.devtools)
 
-    runtimeOnly(libs.h2)
+//    runtimeOnly(libs.h2)
+
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
