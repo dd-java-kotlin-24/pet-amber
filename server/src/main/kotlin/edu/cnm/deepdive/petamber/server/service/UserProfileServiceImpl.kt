@@ -1,0 +1,47 @@
+package edu.cnm.deepdive.petamber.server.service
+
+import edu.cnm.deepdive.petamber.server.model.entity.UserProfile
+import edu.cnm.deepdive.petamber.server.repository.UserProfileRepository
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+
+@Service
+@Transactional(readOnly = true)
+internal class UserProfileServiceImpl(private val repository: UserProfileRepository) : UserProfileService {
+
+    @Transactional
+    override fun getOrCreateUserProfile(
+        oauthKey: String,
+        displayName: String,
+        email: String,
+        avatarUrl: String?,
+        phoneNumber: String?
+    ): UserProfile {
+        repository.findByOauthKey(oauthKey)?.let { return it }
+        repository.insertIfOauthKeyAbsent(UUID.randomUUID(), oauthKey, displayName, email, avatarUrl, phoneNumber)
+        return checkNotNull(repository.findByOauthKey(oauthKey)) { "Could not retrieve the user profile after insertion." }
+    }
+
+    override fun getUserProfile(key: UUID): UserProfile =
+        repository.findByExternalKey(key) ?: throw NoSuchElementException("User profile not found.")
+
+    @Transactional
+    override fun updateUserProfile(userChanges: UserProfile, requestor: UserProfile): UserProfile =
+        getRequestorProfile(requestor).apply {
+            displayName = userChanges.displayName
+            email = userChanges.email
+            avatarUrl = userChanges.avatarUrl
+            phoneNumber = userChanges.phoneNumber
+        }
+
+    @Transactional
+    override fun deleteUserProfile(requestor: UserProfile) {
+        repository.delete(getRequestorProfile(requestor))
+    }
+
+    private fun getRequestorProfile(requestor: UserProfile): UserProfile {
+        val id = requestor.id ?: throw NoSuchElementException("Requesting user profile not found.")
+        return repository.findById(id).orElseThrow { NoSuchElementException("Requesting user profile not found.") }
+    }
+}
