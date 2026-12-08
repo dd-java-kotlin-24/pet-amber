@@ -20,7 +20,7 @@ internal class SightingServiceImpl(
         findSighting(alertId, sightingId)
 
     override fun listSightings(alertId: UUID, userProfile: UserProfile): List<Sighting> =
-        sightingRepository.findByAlertOrderBySightingTimestampDesc(findAlert(alertId))
+        sightingRepository.findByAlertOrderByTimestampDesc(findAlert(alertId))
 
     @Transactional
     override fun addSighting(alertId: UUID, userProfile: UserProfile, sighting: Sighting): Sighting =
@@ -28,7 +28,7 @@ internal class SightingServiceImpl(
             Sighting(
                 alert = findAlert(alertId),
                 spotter = userProfile,
-                sightingTimestamp = sighting.sightingTimestamp,
+                timestamp = sighting.timestamp,
                 latitude = sighting.latitude,
                 longitude = sighting.longitude,
                 address = sighting.address,
