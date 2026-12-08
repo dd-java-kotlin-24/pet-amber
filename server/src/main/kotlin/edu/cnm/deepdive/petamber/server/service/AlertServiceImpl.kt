@@ -18,18 +18,18 @@ internal class AlertServiceImpl(private val repository: AlertRepository) : Alert
     @Transactional
     override fun addAlert(alert: Alert, userProfile: UserProfile): Alert =
         repository.save(
-            Alert(
-                owner = userProfile,
-                petName = alert.petName,
-                species = alert.species,
-                breed = alert.breed,
-                colorMarkings = alert.colorMarkings,
-                collarDescription = alert.collarDescription,
-                isMicrochipped = alert.isMicrochipped,
-                photoUrl = alert.photoUrl,
-                status = alert.status,
+            Alert().apply {
+                owner = userProfile
+                petName = alert.petName
+                species = alert.species
+                breed = alert.breed
+                colorMarkings = alert.colorMarkings
+                collarDescription = alert.collarDescription
+                isMicrochipped = alert.isMicrochipped
+                photoUrl = alert.photoUrl
+                status = alert.initialStatus()
                 resolutionNotes = alert.resolutionNotes
-            )
+            }
         )
 
     @Transactional

@@ -22,7 +22,7 @@ class AlertServiceTest {
     private val owner = UserProfile("owner", "Owner", "owner@example.test").apply { id = 1L }
     private val neighbor = UserProfile("neighbor", "Neighbor", "neighbor@example.test").apply { id = 2L }
     private val key = UUID.randomUUID()
-    private val stored = Alert(owner, "Juniper", "cat", colorMarkings = "gray").apply {
+    private val stored = alert("Juniper", "gray").apply {
         id = 3L
         externalKey = key
     }
@@ -50,7 +50,7 @@ class AlertServiceTest {
 
     @Test
     fun `update preserves identity and rejects a caller who does not own the alert`() {
-        val update = Alert(neighbor, "Juni", "cat", colorMarkings = "gray", status = Alert.Status.REUNITED)
+        val update = alert("Juni", "gray", Alert.Status.REUNITED).apply { owner = neighbor }
         `when`(repository.findByExternalKeyAndOwner_Id(key, 1L)).thenReturn(stored)
         `when`(repository.save(stored)).thenReturn(stored)
 
@@ -75,9 +75,9 @@ class AlertServiceTest {
 
     @Test
     fun `nearby search returns all matching alerts including those with the same status`() {
-        val second = Alert(owner, "Willow", "cat", colorMarkings = "white")
-        val reunited = Alert(owner, "Cedar", "cat", colorMarkings = "black", status = Alert.Status.REUNITED)
-        val outside = Alert(owner, "Birch", "cat", colorMarkings = "brown", status = Alert.Status.CLOSED)
+        val second = alert("Willow", "white")
+        val reunited = alert("Cedar", "black", Alert.Status.REUNITED)
+        val outside = alert("Birch", "brown", Alert.Status.CLOSED)
         `when`(repository.findLatestSightingLocations()).thenReturn(
             listOf(
                 Location(stored, 0.0, 0.0),
@@ -91,6 +91,15 @@ class AlertServiceTest {
         assertEquals(listOf(stored), service.findAlerts(0.0, 0.0, 0.0))
         assertEquals(emptyList<Alert>(), service.findAlerts(1.0, 1.0, 0.5))
     }
+
+    private fun alert(name: String, markings: String, alertStatus: Alert.Status = Alert.Status.ACTIVE_SEARCH): Alert =
+        Alert().apply {
+            owner = this@AlertServiceTest.owner
+            petName = name
+            species = "cat"
+            colorMarkings = markings
+            status = alertStatus
+        }
 
     private data class Location(
         override val alert: Alert,
