@@ -1,5 +1,8 @@
 package edu.cnm.deepdive.petamber.server.model.entity
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonInclude
+import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -18,26 +21,26 @@ import jakarta.persistence.PrePersist
 import jakarta.persistence.Table
 import org.hibernate.annotations.CreationTimestamp
 import org.hibernate.annotations.UpdateTimestamp
+import java.time.Instant
 import java.util.UUID
-import kotlin.time.Instant
 
 @Entity
 @Table(
     name = "alert",
     indexes = [
         Index(columnList = "owner_id"),
-        Index(columnList = "status"),
-        Index(columnList = "last_seen_timestamp"),
-        Index(columnList = "last_seen_latitude, last_seen_longitude")
+        Index(columnList = "status")
     ]
 )
+@JsonInclude(JsonInclude.Include.NON_NULL)
 class Alert(
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false, updatable = false)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     var owner: UserProfile,
 
-    @Column(name = "pet_name", nullable = false, length = 100)
+    @Column(nullable = false, length = 100)
     var petName: String,
 
     @Column(nullable = false, length = 50)
@@ -46,35 +49,23 @@ class Alert(
     @Column(nullable = true, length = 100)
     var breed: String? = null,
 
-    @Column(name = "color_markings", nullable = false, length = 255)
+    @Column(nullable = false, length = 255)
     var colorMarkings: String,
 
-    @Column(name = "collar_description", nullable = true, length = 255)
+    @Column(nullable = true, length = 255)
     var collarDescription: String? = null,
 
-    @Column(name = "is_microchipped", nullable = false)
+    @Column(nullable = false)
     var isMicrochipped: Boolean = false,
 
-    @Column(name = "photo_url", nullable = true, length = 1024)
+    @Column(nullable = true, length = 1024)
     var photoUrl: String? = null,
-
-    @Column(name = "last_seen_timestamp", nullable = false)
-    var lastSeenTimestamp: Instant,
-
-    @Column(name = "last_seen_latitude", nullable = false)
-    var lastSeenLatitude: Double,
-
-    @Column(name = "last_seen_longitude", nullable = false)
-    var lastSeenLongitude: Double,
-
-    @Column(name = "last_seen_address", nullable = true, length = 255)
-    var lastSeenAddress: String? = null,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     var status: Status = Status.ACTIVE_SEARCH,
 
-    @Column(name = "resolution_notes", nullable = true, columnDefinition = "TEXT")
+    @Column(nullable = true, columnDefinition = "TEXT")
     var resolutionNotes: String? = null
 
 ) {
@@ -82,17 +73,21 @@ class Alert(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "alert_id", nullable = false, updatable = false)
+    @JsonIgnore
     var id: Long? = null
 
     @Column(name = "external_key", nullable = false, updatable = false, unique = true)
+    @JsonProperty(value = "key", access = JsonProperty.Access.READ_ONLY)
     var externalKey: UUID? = null
 
     @Column(nullable = false, updatable = false)
     @CreationTimestamp
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     open var created: Instant? = null
 
     @Column(nullable = false)
     @UpdateTimestamp
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     open var updated: Instant? = null
 
     @OneToMany(
@@ -101,10 +96,12 @@ class Alert(
         cascade = [CascadeType.ALL],
         orphanRemoval = true
     )
-    @OrderBy("sightingTimestamp DESC")
+    @OrderBy("timestamp DESC")
+    @JsonIgnore
     private val _sightings: MutableList<Sighting> = mutableListOf()
 
     val sightings: List<Sighting>
+        @JsonIgnore
         get() = _sightings.toList()
 
     @PrePersist

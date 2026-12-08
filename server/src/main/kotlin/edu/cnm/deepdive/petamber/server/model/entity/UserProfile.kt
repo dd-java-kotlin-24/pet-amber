@@ -1,5 +1,9 @@
 package edu.cnm.deepdive.petamber.server.model.entity
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonInclude
+import com.fasterxml.jackson.annotation.JsonProperty
+import com.fasterxml.jackson.annotation.JsonPropertyOrder
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -13,8 +17,8 @@ import jakarta.persistence.OrderBy
 import jakarta.persistence.PrePersist
 import jakarta.persistence.Table
 import org.hibernate.annotations.CreationTimestamp
+import java.time.Instant
 import java.util.UUID
-import kotlin.time.Instant
 
 @Entity
 @Table(
@@ -24,41 +28,40 @@ import kotlin.time.Instant
         Index(columnList = "email")
     ]
 )
+@JsonInclude(JsonInclude.Include.NON_NULL)
 class UserProfile(
 
-    @Column(name = "oauth_key", nullable = false, updatable = false, unique = true, length = 255)
+    @Column(nullable = false, updatable = false, unique = true, length = 255)
+    @JsonIgnore
     var oauthKey: String,
 
-    @Column(name = "display_name", nullable = false, length = 100)
+    @Column(nullable = false, length = 100)
     var displayName: String,
 
     @Column(nullable = false, unique = true, length = 255)
     var email: String,
 
-    @Column(name = "avatar_url", nullable = true, length = 1024)
+    @Column(nullable = true, length = 1024)
     var avatarUrl: String? = null,
 
-    @Column(name = "phone_number", nullable = true, length = 30)
+    @Column(nullable = true, length = 30)
     var phoneNumber: String? = null,
-
-    @Column(nullable = true)
-    var latitude: Double? = null,
-
-    @Column(nullable = true)
-    var longitude: Double? = null
 
 ) {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_profile_id", nullable = false, updatable = false)
+    @JsonIgnore
     var id: Long? = null
 
-    @Column(name = "external_key", nullable = false, updatable = false, unique = true)
+    @Column(nullable = false, updatable = false, unique = true, length = 30)
+    @JsonProperty(value = "key", access = JsonProperty.Access.READ_ONLY)
     var externalKey: UUID? = null
 
     @Column(nullable = false, updatable = false)
     @CreationTimestamp
+    @JsonIgnore
     open var created: Instant? = null
 
     @OneToMany(
@@ -68,20 +71,25 @@ class UserProfile(
         orphanRemoval = true
     )
     @OrderBy("created DESC")
-    private val _alerts: MutableList<Alert> = mutableListOf()
+    @JsonIgnore
+    private var _alerts: MutableList<Alert> = mutableListOf()
 
     val alerts: List<Alert>
+        @JsonIgnore
         get() = _alerts.toList()
 
     @OneToMany(
         mappedBy = "spotter",
         fetch = FetchType.LAZY,
-        cascade = [CascadeType.REFRESH]
+        cascade = [CascadeType.ALL],
+        orphanRemoval = true
     )
-    @OrderBy("sightingTimestamp DESC")
-    private val _sightings: MutableList<Sighting> = mutableListOf()
+    @OrderBy("timestamp DESC")
+    @JsonIgnore
+    private var _sightings: MutableList<Sighting> = mutableListOf()
 
     val sightings: List<Sighting>
+        @JsonIgnore
         get() = _sightings.toList()
 
     @PrePersist
