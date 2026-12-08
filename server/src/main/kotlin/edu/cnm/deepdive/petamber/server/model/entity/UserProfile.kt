@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonPropertyOrder
+import com.fasterxml.jackson.annotation.JsonView
+import edu.cnm.deepdive.petamber.server.view.UserProfileViews
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -16,6 +18,9 @@ import jakarta.persistence.OneToMany
 import jakarta.persistence.OrderBy
 import jakarta.persistence.PrePersist
 import jakarta.persistence.Table
+import jakarta.validation.constraints.Email
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
 import org.hibernate.annotations.CreationTimestamp
 import java.time.Instant
 import java.util.UUID
@@ -29,6 +34,7 @@ import java.util.UUID
     ]
 )
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonView(UserProfileViews.Public::class)
 class UserProfile(
 
     @Column(nullable = false, updatable = false, unique = true, length = 255)
@@ -36,15 +42,24 @@ class UserProfile(
     var oauthKey: String,
 
     @Column(nullable = false, length = 100)
+    @field:NotBlank
+    @field:Size(max = 100)
     var displayName: String,
 
     @Column(nullable = false, unique = true, length = 255)
+    @field:NotBlank
+    @field:Email
+    @field:Size(max = 255)
+    @JsonView(UserProfileViews.Restricted::class)
     var email: String,
 
     @Column(nullable = true, length = 1024)
+    @field:Size(max = 1024)
     var avatarUrl: String? = null,
 
     @Column(nullable = true, length = 30)
+    @field:Size(max = 30)
+    @JsonView(UserProfileViews.Restricted::class)
     var phoneNumber: String? = null,
 
 ) {
