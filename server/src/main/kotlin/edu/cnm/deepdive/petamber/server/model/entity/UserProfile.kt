@@ -1,5 +1,9 @@
 package edu.cnm.deepdive.petamber.server.model.entity
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonInclude
+import com.fasterxml.jackson.annotation.JsonProperty
+import com.fasterxml.jackson.annotation.JsonPropertyOrder
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -24,9 +28,11 @@ import java.util.UUID
         Index(columnList = "email")
     ]
 )
+@JsonInclude(JsonInclude.Include.NON_NULL)
 class UserProfile(
 
     @Column(nullable = false, updatable = false, unique = true, length = 255)
+    @JsonIgnore
     var oauthKey: String,
 
     @Column(nullable = false, length = 100)
@@ -46,13 +52,16 @@ class UserProfile(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_profile_id", nullable = false, updatable = false)
+    @JsonIgnore
     var id: Long? = null
 
     @Column(nullable = false, updatable = false, unique = true, length = 30)
+    @JsonProperty(value = "key", access = JsonProperty.Access.READ_ONLY)
     var externalKey: UUID? = null
 
     @Column(nullable = false, updatable = false)
     @CreationTimestamp
+    @JsonIgnore
     open var created: Instant? = null
 
     @OneToMany(
@@ -62,9 +71,11 @@ class UserProfile(
         orphanRemoval = true
     )
     @OrderBy("created DESC")
-    private val _alerts: MutableList<Alert> = mutableListOf()
+    @JsonIgnore
+    private var _alerts: MutableList<Alert> = mutableListOf()
 
     val alerts: List<Alert>
+        @JsonIgnore
         get() = _alerts.toList()
 
     @OneToMany(
@@ -73,10 +84,12 @@ class UserProfile(
         cascade = [CascadeType.ALL],
         orphanRemoval = true
     )
-    @OrderBy("sightingTimestamp DESC")
-    private val _sightings: MutableList<Sighting> = mutableListOf()
+    @OrderBy("timestamp DESC")
+    @JsonIgnore
+    private var _sightings: MutableList<Sighting> = mutableListOf()
 
     val sightings: List<Sighting>
+        @JsonIgnore
         get() = _sightings.toList()
 
     @PrePersist
