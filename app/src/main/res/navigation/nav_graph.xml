@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    app:startDestination="@id/alertsFeedFragment">
+
+    <fragment
+        android:id="@+id/alertsFeedFragment"
+        android:name="edu.cnm.deepdive.petamber.app.controller.AlertsFeedFragment"
+        android:label="@string/title_alerts_feed"
+        tools:layout="@layout/fragment_alerts_feed">
+        <action
+            android:id="@+id/action_alertsFeed_to_alertDetail"
+            app:destination="@id/alertDetailFragment" />
+        <action
+            android:id="@+id/action_alertsFeed_to_createAlert"
+            app:destination="@id/createAlertFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/mapFragment"
+        android:name="edu.cnm.deepdive.petamber.app.controller.MapFragment"
+        android:label="@string/title_map"
+        tools:layout="@layout/fragment_map">
+        <action
+            android:id="@+id/action_map_to_alertDetail"
+            app:destination="@id/alertDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/createAlertFragment"
+        android:name="edu.cnm.deepdive.petamber.app.controller.CreateAlertFragment"
+        android:label="@string/title_create_alert"
+        tools:layout="@layout/fragment_create_alert" />
+
+    <fragment
+        android:id="@+id/alertDetailFragment"
+        android:name="edu.cnm.deepdive.petamber.app.controller.AlertDetailFragment"
+        android:label="@string/title_alert_detail"
+        tools:layout="@layout/fragment_alert_detail">
+        <argument
+            android:name="alertKey"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="edu.cnm.deepdive.petamber.app.controller.ProfileFragment"
+        android:label="@string/title_profile"
+        tools:layout="@layout/fragment_profile">
+        <action
+            android:id="@+id/action_profile_to_settings"
+            app:destination="@id/settingsFragment" />
+        <action
+            android:id="@+id/action_profile_to_login"
+            app:destination="@id/loginFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="edu.cnm.deepdive.petamber.app.controller.LoginFragment"
+        android:label="@string/title_login"
+        tools:layout="@layout/fragment_login" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="edu.cnm.deepdive.petamber.app.controller.SettingsFragment"
+        android:label="@string/title_settings" />
+
+</navigation>

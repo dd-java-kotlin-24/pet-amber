@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+  <item
+    android:id="@+id/alertsFeedFragment"
+    android:icon="@drawable/ic_alerts"
+    android:title="@string/nav_feed" />
+  <item
+    android:id="@+id/mapFragment"
+    android:icon="@drawable/ic_map"
+    android:title="@string/nav_map" />
+  <item
+    android:id="@+id/createAlertFragment"
+    android:icon="@drawable/ic_add_alert"
+    android:title="@string/nav_report" />
+  <item
+    android:id="@+id/profileFragment"
+    android:icon="@drawable/ic_profile"
+    android:title="@string/nav_profile" />
+</menu>
