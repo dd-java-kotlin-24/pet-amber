@@ -32,41 +32,27 @@ class UserProfileController(private val service: UserProfileService) {
 
     @GetMapping("/me")
     @JsonView(UserProfileViews.Restricted::class)
-    fun getCurrentProfile(@AuthenticationPrincipal requestor: UserProfile?): UserProfile =
-        requireRequestor(requestor)
+    fun getCurrentProfile(): UserProfile =
+        service.getRequestor()
 
     @GetMapping("/{key}")
     @JsonView(UserProfileViews.Public::class)
     fun getProfile(
         @PathVariable key: UUID,
-        @AuthenticationPrincipal requestor: UserProfile?
-    ): ProfileSummary {
-        requireRequestor(requestor)
-        val profile = service.getUserProfile(key)
-        return ProfileSummary(profile.externalKey, profile.displayName, profile.avatarUrl)
-    }
+    ): UserProfile =
+        service.getUserProfile(key)
 
     @PutMapping("/me")
     @JsonView(UserProfileViews.Restricted::class)
     fun updateCurrentProfile(
-        @AuthenticationPrincipal requestor: UserProfile?,
         @Valid @RequestBody update: UserProfile
-    ): UserProfile {
-        val profile = requireRequestor(requestor)
-        val changes = UserProfile(
-            oauthKey = profile.oauthKey,
-            displayName = update.displayName,
-            email = update.email,
-            avatarUrl = update.avatarUrl,
-            phoneNumber = update.phoneNumber
-        )
-        return service.updateUserProfile(changes, profile)
-    }
+    ): UserProfile =
+        service.updateUserProfile(update, service.getRequestor())
 
     @DeleteMapping("/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun deleteCurrentProfile(@AuthenticationPrincipal requestor: UserProfile?) {
-        service.deleteUserProfile(requireRequestor(requestor))
+    fun deleteCurrentProfile() {
+        service.deleteUserProfile(service.getRequestor())
     }
 
     @ExceptionHandler(NoSuchElementException::class)
@@ -77,9 +63,4 @@ class UserProfileController(private val service: UserProfileService) {
     @ResponseStatus(value = HttpStatus.CONFLICT, reason = "Display name conflicts with existing user")
     fun handleProfileConflict() = Unit
 
-    private fun requireRequestor(requestor: UserProfile?): UserProfile =
-        requestor ?: throw ResponseStatusException(HttpStatus.UNAUTHORIZED)
-
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    data class ProfileSummary(val key: UUID?, val displayName: String, val avatarUrl: String?)
 }
