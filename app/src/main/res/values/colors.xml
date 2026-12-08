@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="amber_primary">#D97706</color>
+  <color name="amber_on_primary">#FFFFFF</color>
+  <color name="amber_primary_container">#FEF3C7</color>
+  <color name="amber_on_primary_container">#78350F</color>
+  <color name="amber_secondary">#0F766E</color>
+  <color name="amber_on_secondary">#FFFFFF</color>
+  <color name="amber_secondary_container">#CCFBF1</color>
+  <color name="amber_on_secondary_container">#134E4A</color>
+  <color name="status_active_search">#DC2626</color>
+  <color name="status_active_search_bg">#FEE2E2</color>
+  <color name="status_reunited">#16A34A</color>
+  <color name="status_reunited_bg">#DCFCE7</color>
+  <color name="status_closed">#6B7280</color>
+  <color name="status_closed_bg">#F3F4F6</color>
+</resources>

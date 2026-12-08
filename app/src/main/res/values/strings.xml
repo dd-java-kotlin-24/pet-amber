@@ -1,0 +1,109 @@
+<resources>
+    <string name="app_name">Pet Amber</string>
+    <string name="nav_feed">Feed</string>
+    <string name="nav_report">Report</string>
+    <string name="nav_profile">Profile</string>
+    <string name="title_alerts_feed">Active Alerts</string>
+    <string name="title_create_alert">Report Missing Pet</string>
+    <string name="title_alert_detail">Alert Details</string>
+    <string name="title_profile">Profile &amp; Settings</string>
+    <string name="title_settings">Settings</string>
+    <string name="search_alerts_hint">Search by pet name, breed, or location</string>
+    <string name="filter_all">All</string>
+    <string name="filter_active_search">Active Search</string>
+    <string name="filter_reunited">Reunited</string>
+    <string name="filter_closed">Closed</string>
+    <string name="status_active_search">ACTIVE_SEARCH</string>
+    <string name="status_reunited">REUNITED</string>
+    <string name="status_closed">CLOSED</string>
+    <string name="hint_pet_name">Pet Name</string>
+    <string name="hint_species">Species</string>
+    <string name="hint_breed">Breed</string>
+    <string name="hint_color_markings">Color &amp; Markings</string>
+    <string name="hint_collar_description">Collar Description</string>
+    <string name="label_microchipped">Microchipped?</string>
+    <string name="hint_last_seen_address">Last Seen Address</string>
+    <string name="hint_last_seen_timestamp">Last Seen Time</string>
+    <string name="btn_pick_photo">Pick Photo</string>
+    <string name="btn_use_gps">Use GPS</string>
+    <string name="btn_submit_alert">Submit Alert</string>
+    <string name="error_required_field">This field is required</string>
+    <string name="label_sightings_timeline">Sightings Timeline</string>
+    <string name="label_map_placeholder">Map Placeholder</string>
+    <string name="map_placeholder_subtitle">Tap to add location</string>
+    <string name="btn_report_sighting">Report Sighting</string>
+    <string name="btn_resolve_alert">Resolve Alert</string>
+    <string name="label_resolution_notes">Resolution Notes</string>
+    <string name="btn_save_resolution">Save Resolution</string>
+    <string name="label_no_sightings">No Sightings Yet</string>
+    <string name="title_report_sighting">Report Sighting</string>
+    <string name="hint_direction">Direction</string>
+    <string name="hint_direction_notes">Direction Notes</string>
+    <string name="hint_location_description">Location Description</string>
+    <string name="hint_sighting_notes">Sighting Notes</string>
+    <string name="btn_submit_sighting">Submit Sighting</string>
+    <string name="label_profile_header">Your Profile</string>
+    <string name="btn_edit_profile">Edit Profile</string>
+    <string name="btn_open_settings">Open Settings</string>
+    <string name="hint_display_name">Display Name</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_phone_number">Phone Number</string>
+    <string name="hint_home_latitude">Home Latitude</string>
+    <string name="hint_home_longitude">Home Longitude</string>
+    <string name="btn_save_profile">Save Profile</string>
+    <string name="pref_category_alerts">Alerts</string>
+    <string name="pref_category_appearance">Appearance</string>
+    <string name="pref_nearby_notifications_title">Nearby Notifications</string>
+    <string name="pref_nearby_notifications_summary">Receive notifications for alerts near your location</string>
+    <string name="pref_search_radius_title">Search Radius</string>
+    <string name="pref_compact_cards_title">Compact Cards</string>
+    <string name="pref_compact_cards_summary">Display alerts in compact card format</string>
+    <string name="photo_source_title">Add Pet Photo</string>
+    <string name="photo_source_gallery">Choose from Gallery</string>
+    <string name="photo_source_camera">Take Photo with Camera</string>
+    <string name="location_permission_denied">Location permission is needed to fetch device GPS coordinates</string>
+    <string name="location_unavailable">Could not retrieve GPS fix; check emulator location settings</string>
+    <string name="location_updated">GPS coordinates updated</string>
+    <string name="nav_map">Map</string>
+    <string name="title_map">Pet Alert Map</string>
+    <string name="map_filter_all">All Alerts</string>
+    <string name="map_filter_active">Active Only</string>
+    <string name="map_toggle_trails">Sighting Trails</string>
+    <string name="map_center_gps">Center on my location</string>
+    <string name="map_view_details">View Details</string>
+    <string name="map_close_card">Close alert summary</string>
+    <string name="map_sightings_count">%1$d sighting(s) recorded</string>
+    <string name="title_login">Sign In</string>
+    <string name="auth_subtitle">Sign in with Google to sync missing-pet alerts and sightings.</string>
+    <string name="btn_sign_in_google">Sign in with Google</string>
+    <string name="btn_sign_out">Sign Out</string>
+    <string name="btn_continue_offline">Continue Without Signing In</string>
+    <string name="authentication_failed">Authentication failed. Please try again.</string>
+    <string name="auth_not_configured">Google Web Client ID (client-id) is not configured in local.properties.</string>
+    <string name="signed_out_success">Signed out</string>
+    <string name="auth_status_signed_out">Not signed in (Demo/Local mode)</string>
+    <string name="auth_status_signed_in">Signed in as %1$s</string>
+    <string-array name="search_radius_entries">
+        <item>1 mile</item>
+        <item>3 miles</item>
+        <item>5 miles</item>
+        <item>10 miles</item>
+    </string-array>
+    <string-array name="search_radius_values">
+        <item>1</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+    </string-array>
+    <string-array name="direction_entries">
+        <item>NORTH</item>
+        <item>NORTHEAST</item>
+        <item>EAST</item>
+        <item>SOUTHEAST</item>
+        <item>SOUTH</item>
+        <item>SOUTHWEST</item>
+        <item>WEST</item>
+        <item>NORTHWEST</item>
+        <item>STATIONARY</item>
+    </string-array>
+</resources>

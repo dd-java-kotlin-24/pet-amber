@@ -45,6 +45,8 @@ android {
             "de.mannodermaus.junit5.AndroidJUnit5Builder"
 
         resValue("string", "app_name", project.property("appName") as String)
+        resValue("string", "client_id", getLocalProperty("client-id", ""))
+        buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080/\"")
 
     }
 
@@ -63,6 +65,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         resValues = true
         viewBinding = true
         // Enable dataBinding if desired.
@@ -129,6 +132,9 @@ dependencies {
     // Material Design components & styles
     implementation(libs.material)
 
+    // OpenStreetMap (osmdroid) interactive map & sighting breadcrumb trails
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
+
     // Room ORM library & annotation processor
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
@@ -142,28 +148,28 @@ dependencies {
     // implementation(libs.gson)
 
     // Moshi (Square JSON parser) library
-    // implementation(libs.moshi.core)
-    // implementation(libs.moshi.kotlin)
+    implementation(libs.moshi.core)
+    implementation(libs.moshi.kotlin)
     // implementation(libs.moshi.kotlin.codegen)
-    // implementation(libs.moshi.adapters)
+    implementation(libs.moshi.adapters)
 
     // Android/Google authentication libraries
     // implementation(libs.play.auth) // Legacy
-    // implementation(libs.credentials)
-    // implementation(libs.credentials.play.services)
-    // implementation(libs.googleid)
+    implementation(libs.credentials)
+    implementation(libs.credentials.play.services)
+    implementation(libs.googleid)
 
-    // Retrofit (REST client) with Gson & RxJava integration
-    // implementation(libs.retrofit.core)
+    // Retrofit (REST client) with Moshi integration
+    implementation(libs.retrofit.core)
     // implementation(libs.retrofit.converter.gson)
-    // implementation(libs.retrofit.converter.moshi)
+    implementation(libs.retrofit.converter.moshi)
     // implementation(libs.retrofit.adapter.rx.java)
     // implementation(libs.retrofit.adapter.java8)
 
     // OkHttp core & logging libraries
-    // implementation(libs.okio)
-    // implementation(libs.okhttp)
-    // implementation(libs.logging.interceptor)
+    implementation(libs.okio)
+    implementation(libs.okhttp)
+    implementation(libs.logging.interceptor)
 
     // Libraries for JVM-based testing.
     testImplementation(libs.junit.api)
@@ -198,12 +204,19 @@ roomDdl {
     destination = project.file("../docs/sql/ddl.sql")
 }
 
-fun getLocalProperty(name: String): String =
+fun getLocalProperty(name: String, defaultValue: String = ""): String =
     getProperty("$projectDir/local.properties", name)
+        ?: getProperty("${rootProject.projectDir}/local.properties", name)
+        ?: defaultValue
 
-fun getProperty(filename: String, name: String): String =
-    FileInputStream(filename).use {
+fun getProperty(filename: String, name: String): String? {
+    val file = project.file(filename)
+    if (!file.exists()) {
+        return null
+    }
+    return FileInputStream(file).use {
         val props = Properties()
         props.load(it)
         props.getProperty(name)
     }
+}
