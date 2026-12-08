@@ -8,6 +8,7 @@ import java.util.UUID
 
 interface SightingRepository : JpaRepository<Sighting, Long> {
     fun findByExternalKey(externalKey: UUID): Sighting?
+    fun findByExternalKeyAndAlert_ExternalKey(externalKey: UUID, alertExternalKey: UUID): Sighting?
     fun findByAlertOrderBySightingTimestampDesc(alert: Alert): List<Sighting>
     fun findBySpotterOrderBySightingTimestampDesc(spotter: UserProfile): List<Sighting>
 }

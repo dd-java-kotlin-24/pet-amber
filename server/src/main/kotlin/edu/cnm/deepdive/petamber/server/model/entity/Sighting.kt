@@ -49,10 +49,10 @@ class Sighting(
     @Column(nullable = true, updatable = false, length = 255)
     var address: String? = null,
 
-    @Column(nullable = true, updatable = false, length = 1024)
+    @Column(nullable = true, length = 1024)
     var photoUrl: String? = null,
 
-    @Column(nullable = true, updatable = false, length = 255)
+    @Column(nullable = true, length = 255)
     var locationDescription: String? = null,
 
     @Enumerated(EnumType.STRING)
