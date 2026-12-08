@@ -18,6 +18,16 @@ interface SightingService {
     fun getSighting(alertId: UUID, sightingId: UUID, userProfile: UserProfile): Sighting
 
     /**
+     * Retrieves a list of sightings for the specified alert.
+     *
+     * @param alertId the `key` of the [Alert] for which the sightings are being retrieved.
+     * @param userProfile The user requesting the sightings.
+     * @return The specified sightings.
+     * @throws NoSuchElementException if the alert does not exist.
+     */
+    fun listSightings(alertId: UUID, userProfile: UserProfile): List<Sighting>
+
+    /**
      * Adds a sighting to the specified [Alert].
      *
      * @param alertId The `key` of the [Alert] to which the sighting is being added.
