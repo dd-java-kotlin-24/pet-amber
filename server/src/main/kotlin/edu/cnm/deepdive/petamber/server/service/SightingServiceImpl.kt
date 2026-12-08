@@ -1,5 +1,6 @@
 package edu.cnm.deepdive.petamber.server.service
 
+import edu.cnm.deepdive.petamber.server.model.entity.Alert
 import edu.cnm.deepdive.petamber.server.model.entity.Sighting
 import edu.cnm.deepdive.petamber.server.model.entity.UserProfile
 import edu.cnm.deepdive.petamber.server.repository.AlertRepository
@@ -18,12 +19,14 @@ internal class SightingServiceImpl(
     override fun getSighting(alertId: UUID, sightingId: UUID, userProfile: UserProfile): Sighting =
         findSighting(alertId, sightingId)
 
+    override fun listSightings(alertId: UUID, userProfile: UserProfile): List<Sighting> =
+        sightingRepository.findByAlertOrderBySightingTimestampDesc(findAlert(alertId))
+
     @Transactional
-    override fun addSighting(alertId: UUID, userProfile: UserProfile, sighting: Sighting): Sighting {
-        val alert = alertRepository.findByExternalKey(alertId) ?: throw NoSuchElementException("Alert not found.")
-        return sightingRepository.save(
+    override fun addSighting(alertId: UUID, userProfile: UserProfile, sighting: Sighting): Sighting =
+        sightingRepository.save(
             Sighting(
-                alert = alert,
+                alert = findAlert(alertId),
                 spotter = userProfile,
                 sightingTimestamp = sighting.sightingTimestamp,
                 latitude = sighting.latitude,
@@ -36,7 +39,6 @@ internal class SightingServiceImpl(
                 notes = sighting.notes
             )
         )
-    }
 
     @Transactional
     override fun updateSighting(alertId: UUID, sightingId: UUID, userProfile: UserProfile, sighting: Sighting): Sighting {
@@ -65,6 +67,9 @@ internal class SightingServiceImpl(
         }
         sightingRepository.delete(stored)
     }
+
+    private fun findAlert(alertId: UUID): Alert =
+        alertRepository.findByExternalKey(alertId) ?: throw NoSuchElementException("Alert not found.")
 
     private fun findSighting(alertId: UUID, sightingId: UUID): Sighting =
         sightingRepository.findByExternalKeyAndAlert_ExternalKey(sightingId, alertId)
