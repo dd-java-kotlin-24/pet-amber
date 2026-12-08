@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -207,10 +208,13 @@ class UiRepository @Inject constructor(
                         collarDescription = collarDescription,
                         isMicrochipped = isMicrochipped,
                         photoUrl = photoUrl,
-                        lastSeenTimestamp = lastSeenTimestamp,
-                        lastSeenLatitude = latitude,
-                        lastSeenLongitude = longitude,
-                        lastSeenAddress = lastSeenAddress
+                        initialSighting = CreateSightingRequest(
+                            timestamp = Instant.now().toString(),
+                            latitude = latitude,
+                            longitude = longitude,
+                            address = lastSeenAddress,
+                            photoUrl = photoUrl
+                        )
                     )
                 )
             }.onSuccess { remote ->
@@ -260,6 +264,7 @@ class UiRepository @Inject constructor(
     ) {
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
         val timestamp = LocalDateTime.now().format(formatter)
+        val isoTimestamp = Instant.now().toString()
         val sighting = SightingUiModel(
             externalKey = UUID.randomUUID().toString(),
             alertKey = alertKey,
@@ -279,7 +284,7 @@ class UiRepository @Inject constructor(
                 apiService.createSighting(
                     alertKey,
                     CreateSightingRequest(
-                        sightingTimestamp = timestamp,
+                        timestamp = isoTimestamp,
                         latitude = latitude,
                         longitude = longitude,
                         photoUrl = photoUrl,
@@ -324,13 +329,11 @@ class UiRepository @Inject constructor(
                     UpdateProfileRequest(
                         displayName = displayName,
                         email = email,
-                        phoneNumber = phoneNumber,
-                        latitude = lat,
-                        longitude = lng
+                        phoneNumber = phoneNumber
                     )
                 )
             }.onSuccess { remote ->
-                _profile.postValue(remote.toUiModel())
+                _profile.postValue(remote.toUiModel(localHomeLatitude = lat, localHomeLongitude = lng))
                 _syncError.postValue(null)
             }.onFailure { err ->
                 Log.w("UiRepository", "Offline/fallback updateProfile: ${err.message}")
@@ -373,7 +376,13 @@ class UiRepository @Inject constructor(
         ioScope.launch {
             runCatching { apiService.getMyProfile() }
                 .onSuccess { remote ->
-                    _profile.postValue(remote.toUiModel())
+                    val current = _profile.value
+                    _profile.postValue(
+                        remote.toUiModel(
+                            localHomeLatitude = current?.homeLatitude,
+                            localHomeLongitude = current?.homeLongitude
+                        )
+                    )
                     _syncError.postValue(null)
                 }
                 .onFailure { err ->
