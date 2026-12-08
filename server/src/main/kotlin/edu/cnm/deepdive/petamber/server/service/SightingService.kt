@@ -8,50 +8,47 @@ import java.util.UUID
 
 interface SightingService {
     /**
-     * Retrieves a sighting for the specified alert, if the alert is owned by the specified user.
+     * Retrieves a sighting for the specified alert.
      *
+     * @param alertId the `key` for which the sighting is being retrieved.
      * @param userProfile The user profile of the user requesting the sighting.
-     * @param alertId The ID of the alert for which the sighting is being retrieved.
-     * @return The sighting for the specified alert, if the alert is owned by the specified user.
+     * @return The specified sighting.
+     * @throws NoSuchElementException if the sighting does not exist or is not associated with the specified alert.
      */
-    fun getSighting(userProfile: UserProfile, alertId: UUID): Sighting
+    fun getSighting(alertId: UUID, sightingId: UUID, userProfile: UserProfile): Sighting
 
     /**
-     * Adds a sighting to the specified alert, if the alert is owned by the specified user.
+     * Adds a sighting to the specified [Alert].
      *
-     * @param sighting The sighting to be added.
-     * @param alert The alert to which the sighting is being added.
+     * @param alertId The `key` of the [Alert] to which the sighting is being added.
      * @param userProfile The user profile of the user adding the sighting.
+     * @param sighting The sighting to be added.
      * @return The added sighting.
+     * @throws NoSuchElementException if the alert does not exist.
+     *
      */
-    fun addSighting(sighting: Sighting, alert: Alert, userProfile: UserProfile): Sighting
+    fun addSighting(alertId: UUID, userProfile: UserProfile, sighting: Sighting): Sighting
 
     /**
-     * Creates a sighting for the specified alert, if the alert is owned by the specified user.
+     * Updates a sighting for the specified alert, if the sighting was created is owned by the specified user.
      *
-     * @param userProfile The user profile of the user creating the sighting.
-     * @param alertId The ID of the alert for which the sighting is being created.
-     * @param sighting The sighting to be created.
-     * @return The created sighting.
-     */
-    fun createSighting(userProfile: UserProfile, alertId: UUID, sighting: Sighting): Sighting
-
-    /**
-     * Updates a sighting for the specified alert, if the alert is owned by the specified user.
-     *
+     * @param alertId The `key` of the alert for which the sighting is being updated.
+     * @param sightingId The `key` for the sighting being updated.
+     * @param userProfile The user profile updating the sighting.
      * @param sighting The sighting to be updated.
-     * @param alertId The ID of the alert for which the sighting is being updated.
-     * @param userProfile The user profile of the user updating the sighting.
      * @return The updated sighting.
+     * @throws NoSuchElementException if the sighting does not exist or is not associated with the specified alert.
      */
-    fun updateSighting(sighting: Sighting, alertId: UUID, userProfile: UserProfile): Sighting
+    fun updateSighting(alertId: UUID, sightingId: UUID, userProfile: UserProfile,
+                        sighting: Sighting): Sighting
 
-    /**
+    /*
      * Deletes a sighting for the specified alert, if the alert is owned by the specified user.
      *
-     * @param sighting The sighting to be deleted.
+     * @param alertId The `key` of the alert for which the sighting is being deleted.
+     * @param sightingId The `key` of the sighting to be deleted.
      * @param userProfile The user profile of the user deleting the sighting.
-     * @param alertId The ID of the alert for which the sighting is being deleted.
+     * @throws NoSuchElementException if the sighting does not exist or is not associated with the specified alert.
      */
-    fun deleteSighting(sighting: Sighting, userProfile: UserProfile, alertId: UUID)
+    fun deleteSighting(alertId: UUID, sightingId: UUID, userProfile: UserProfile,)
 }
