@@ -3,6 +3,7 @@ package edu.cnm.deepdive.petamber.app.controller
 import android.Manifest
 import android.net.Uri
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +12,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -24,7 +26,10 @@ import edu.cnm.deepdive.petamber.app.databinding.FragmentAlertDetailBinding
 import edu.cnm.deepdive.petamber.app.model.AlertStatus
 import edu.cnm.deepdive.petamber.app.model.TravelDirection
 import edu.cnm.deepdive.petamber.app.util.DeviceLocationHelper
+import edu.cnm.deepdive.petamber.app.util.ImageMediaHelper
+import edu.cnm.deepdive.petamber.app.util.PermissionHelper
 import edu.cnm.deepdive.petamber.app.viewmodel.AlertDetailViewModel
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 @AndroidEntryPoint
@@ -37,32 +42,39 @@ class AlertDetailFragment : Fragment() {
     private val viewModel: AlertDetailViewModel by viewModels()
 
     private var activeSightingDialogBinding: DialogReportSightingBinding? = null
-    private var pendingSightingPhotoUri: Uri? = null
-    private var pendingCameraUri: Uri? = null
-    private var sightingLat: Double = 35.0844
-    private var sightingLon: Double = -106.6504
+    private var locationSignal: CancellationSignal? = null
 
     private val sightingPhotoLauncher = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            pendingSightingPhotoUri = uri
-            activeSightingDialogBinding?.sightingPhotoPreview?.apply {
-                setImageURI(uri)
-                visibility = View.VISIBLE
-            }
+            processAndPreviewSightingPhoto(uri)
         }
     }
 
     private val sightingCameraLauncher = registerForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { success ->
-        val cameraUri = pendingCameraUri
+        val cameraUri = viewModel.pendingCameraUri
+        viewModel.pendingCameraUri = null
         if (success && cameraUri != null) {
-            pendingSightingPhotoUri = cameraUri
-            activeSightingDialogBinding?.sightingPhotoPreview?.apply {
-                setImageURI(cameraUri)
-                visibility = View.VISIBLE
+            processAndPreviewSightingPhoto(cameraUri)
+        }
+    }
+
+    private val sightingCameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            launchSightingCameraCapture()
+        } else {
+            view?.let { root ->
+                PermissionHelper.showDeniedWithSettingsAction(
+                    fragment = this,
+                    rootView = root,
+                    messageRes = R.string.camera_permission_denied,
+                    permission = Manifest.permission.CAMERA
+                )
             }
         }
     }
@@ -71,10 +83,15 @@ class AlertDetailFragment : Fragment() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
         if (grants.values.any { it }) {
-            fetchSightingGps()
+            fetchSightingGps(showFeedback = true)
         } else {
-            view?.let {
-                Snackbar.make(it, R.string.location_permission_denied, Snackbar.LENGTH_SHORT).show()
+            view?.let { root ->
+                PermissionHelper.showDeniedWithSettingsAction(
+                    fragment = this,
+                    rootView = root,
+                    messageRes = R.string.location_permission_denied,
+                    permission = Manifest.permission.ACCESS_FINE_LOCATION
+                )
             }
         }
     }
@@ -145,13 +162,15 @@ class AlertDetailFragment : Fragment() {
 
     private fun setupReportSightingButton() {
         binding.btnReportSighting.setOnClickListener {
-            pendingSightingPhotoUri = null
-            sightingLat = 35.0844
-            sightingLon = -106.6504
+            viewModel.resetSightingDraft()
 
             val dialogBinding = DialogReportSightingBinding.inflate(layoutInflater)
             activeSightingDialogBinding = dialogBinding
-            dialogBinding.sightingGpsText.text = String.format(Locale.US, "%.5f, %.5f", sightingLat, sightingLon)
+            updateSightingGpsPreview(dialogBinding)
+
+            if (DeviceLocationHelper.hasLocationPermission(requireContext())) {
+                fetchSightingGps(showFeedback = false)
+            }
 
             val directions = TravelDirection.entries.map { it.name }
             val adapter = ArrayAdapter(
@@ -174,27 +193,22 @@ class AlertDetailFragment : Fragment() {
                             0 -> sightingPhotoLauncher.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                             )
-                            1 -> {
-                                val uri = DeviceLocationHelper.createCameraImageUri(requireContext())
-                                pendingCameraUri = uri
-                                sightingCameraLauncher.launch(uri)
-                            }
+                            1 -> PermissionHelper.ensureCameraPermission(
+                                fragment = this,
+                                launcher = sightingCameraPermissionLauncher,
+                                onGranted = ::launchSightingCameraCapture
+                            )
                         }
                     }
                     .show()
             }
 
             dialogBinding.btnSightingGps.setOnClickListener {
-                if (DeviceLocationHelper.hasLocationPermission(requireContext())) {
-                    fetchSightingGps()
-                } else {
-                    sightingLocationLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        )
-                    )
-                }
+                PermissionHelper.ensureLocationPermission(
+                    fragment = this,
+                    launcher = sightingLocationLauncher,
+                    onGranted = { fetchSightingGps(showFeedback = true) }
+                )
             }
 
             MaterialAlertDialogBuilder(requireContext())
@@ -213,30 +227,86 @@ class AlertDetailFragment : Fragment() {
                         directionNotes = directionNotes,
                         locationDescription = locationDescription,
                         notes = notes,
-                        latitude = sightingLat,
-                        longitude = sightingLon,
-                        photoUrl = pendingSightingPhotoUri?.toString()
+                        latitude = viewModel.sightingLat,
+                        longitude = viewModel.sightingLon,
+                        photoUrl = viewModel.pendingSightingPhotoUri?.toString()
                     )
                 }
                 .setNegativeButton(android.R.string.cancel) { dialog, _ -> dialog.dismiss() }
-                .setOnDismissListener { activeSightingDialogBinding = null }
+                .setOnDismissListener {
+                    locationSignal?.cancel()
+                    locationSignal = null
+                    activeSightingDialogBinding = null
+                }
                 .show()
         }
     }
 
-    private fun fetchSightingGps() {
-        DeviceLocationHelper.fetchCurrentLocation(requireContext()) { coords ->
-            if (coords != null) {
-                sightingLat = coords.first
-                sightingLon = coords.second
-                activeSightingDialogBinding?.sightingGpsText?.text =
-                    String.format(Locale.US, "%.5f, %.5f", sightingLat, sightingLon)
+    private fun launchSightingCameraCapture() {
+        val uri = ImageMediaHelper.createCameraImageUri(requireContext())
+        viewModel.pendingCameraUri = uri
+        sightingCameraLauncher.launch(uri)
+    }
+
+    private fun processAndPreviewSightingPhoto(sourceUri: Uri) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val processed = ImageMediaHelper.persistAndCompressImage(requireContext(), sourceUri)
+            if (_binding == null) return@launch
+            if (processed != null) {
+                viewModel.pendingSightingPhotoUri = processed
+                activeSightingDialogBinding?.sightingPhotoPreview?.apply {
+                    setImageURI(processed)
+                    visibility = View.VISIBLE
+                }
             } else {
+                Snackbar.make(binding.root, R.string.photo_processing_failed, Snackbar.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun fetchSightingGps(showFeedback: Boolean) {
+        locationSignal?.cancel()
+        locationSignal = DeviceLocationHelper.fetchCurrentLocation(requireContext()) { coords ->
+            if (_binding == null) return@fetchCurrentLocation
+            if (coords != null) {
+                viewModel.sightingLat = coords.first
+                viewModel.sightingLon = coords.second
+                activeSightingDialogBinding?.let { dialogBinding ->
+                    updateSightingGpsPreview(dialogBinding)
+                    populateSightingAddressIfBlank(dialogBinding, coords.first, coords.second)
+                }
+            } else if (showFeedback) {
                 view?.let {
                     Snackbar.make(it, R.string.location_unavailable, Snackbar.LENGTH_SHORT).show()
                 }
             }
         }
+    }
+
+    private fun populateSightingAddressIfBlank(
+        dialogBinding: DialogReportSightingBinding,
+        lat: Double,
+        lon: Double
+    ) {
+        if (!dialogBinding.locationDescriptionInput.text.isNullOrBlank()) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val address = DeviceLocationHelper.reverseGeocode(requireContext(), lat, lon)
+            if (activeSightingDialogBinding === dialogBinding &&
+                !address.isNullOrBlank() &&
+                dialogBinding.locationDescriptionInput.text.isNullOrBlank()
+            ) {
+                dialogBinding.locationDescriptionInput.setText(address)
+            }
+        }
+    }
+
+    private fun updateSightingGpsPreview(dialogBinding: DialogReportSightingBinding) {
+        dialogBinding.sightingGpsText.text = String.format(
+            Locale.US,
+            "%.5f, %.5f",
+            viewModel.sightingLat,
+            viewModel.sightingLon
+        )
     }
 
     private fun setupResolveAlertButton() {
@@ -258,6 +328,8 @@ class AlertDetailFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        locationSignal?.cancel()
+        locationSignal = null
         activeSightingDialogBinding = null
         _binding = null
     }

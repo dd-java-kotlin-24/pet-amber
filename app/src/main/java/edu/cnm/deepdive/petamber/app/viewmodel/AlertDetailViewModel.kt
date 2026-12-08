@@ -1,6 +1,8 @@
 package edu.cnm.deepdive.petamber.app.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.cnm.deepdive.petamber.app.model.AlertStatus
@@ -11,7 +13,41 @@ import edu.cnm.deepdive.petamber.app.service.UiRepository
 import javax.inject.Inject
 
 @HiltViewModel
-class AlertDetailViewModel @Inject constructor(private val repository: UiRepository) : ViewModel() {
+class AlertDetailViewModel @Inject constructor(
+    private val repository: UiRepository,
+    private val savedStateHandle: SavedStateHandle
+) : ViewModel() {
+
+    var pendingSightingPhotoUri: Uri?
+        get() = savedStateHandle.get<String>(KEY_SIGHTING_PHOTO_URI)?.let(Uri::parse)
+        set(value) {
+            savedStateHandle[KEY_SIGHTING_PHOTO_URI] = value?.toString()
+        }
+
+    var pendingCameraUri: Uri?
+        get() = savedStateHandle.get<String>(KEY_SIGHTING_CAMERA_URI)?.let(Uri::parse)
+        set(value) {
+            savedStateHandle[KEY_SIGHTING_CAMERA_URI] = value?.toString()
+        }
+
+    var sightingLat: Double
+        get() = savedStateHandle[KEY_SIGHTING_LAT] ?: DEFAULT_LATITUDE
+        set(value) {
+            savedStateHandle[KEY_SIGHTING_LAT] = value
+        }
+
+    var sightingLon: Double
+        get() = savedStateHandle[KEY_SIGHTING_LON] ?: DEFAULT_LONGITUDE
+        set(value) {
+            savedStateHandle[KEY_SIGHTING_LON] = value
+        }
+
+    fun resetSightingDraft() {
+        pendingSightingPhotoUri = null
+        pendingCameraUri = null
+        sightingLat = DEFAULT_LATITUDE
+        sightingLon = DEFAULT_LONGITUDE
+    }
 
     fun getAlert(alertKey: String): LiveData<AlertUiModel?> = repository.getAlertByKey(alertKey)
 
@@ -38,5 +74,14 @@ class AlertDetailViewModel @Inject constructor(private val repository: UiReposit
         longitude,
         photoUrl
     )
+
+    companion object {
+        private const val KEY_SIGHTING_PHOTO_URI = "sighting_photo_uri"
+        private const val KEY_SIGHTING_CAMERA_URI = "sighting_camera_uri"
+        private const val KEY_SIGHTING_LAT = "sighting_lat"
+        private const val KEY_SIGHTING_LON = "sighting_lon"
+        const val DEFAULT_LATITUDE = 35.0844
+        const val DEFAULT_LONGITUDE = -106.6504
+    }
 
 }

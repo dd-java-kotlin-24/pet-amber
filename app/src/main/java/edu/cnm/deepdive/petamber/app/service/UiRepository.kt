@@ -43,6 +43,9 @@ class UiRepository @Inject constructor(
     private val _syncError = MutableLiveData<String?>(null)
     val syncError: LiveData<String?> = _syncError
 
+    private val _isRefreshing = MutableLiveData(false)
+    val isRefreshing: LiveData<Boolean> = _isRefreshing
+
     private val _alertMap = mutableMapOf<String, AlertUiModel>()
     private val _sightingsMap = mutableMapOf<String, MutableList<SightingUiModel>>()
 
@@ -338,6 +341,7 @@ class UiRepository @Inject constructor(
     }
 
     fun refreshAlerts() {
+        _isRefreshing.value = true
         ioScope.launch {
             runCatching { apiService.getAlerts() }
                 .onSuccess { remoteAlerts ->
@@ -352,10 +356,12 @@ class UiRepository @Inject constructor(
                     }
                     _alerts.postValue(_alertMap.values.toList())
                     _syncError.postValue(null)
+                    _isRefreshing.postValue(false)
                 }
                 .onFailure { err ->
                     Log.w("UiRepository", "Offline/fallback refreshAlerts: ${err.message}")
                     _syncError.postValue(err.message)
+                    _isRefreshing.postValue(false)
                 }
         }
     }

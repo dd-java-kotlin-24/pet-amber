@@ -3,6 +3,7 @@ package edu.cnm.deepdive.petamber.app.controller
 import android.Manifest
 import android.net.Uri
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,6 +11,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -17,7 +19,10 @@ import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.petamber.app.R
 import edu.cnm.deepdive.petamber.app.databinding.FragmentCreateAlertBinding
 import edu.cnm.deepdive.petamber.app.util.DeviceLocationHelper
+import edu.cnm.deepdive.petamber.app.util.ImageMediaHelper
+import edu.cnm.deepdive.petamber.app.util.PermissionHelper
 import edu.cnm.deepdive.petamber.app.viewmodel.CreateAlertViewModel
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -29,30 +34,40 @@ class CreateAlertFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: CreateAlertViewModel by viewModels()
-
-    private var selectedPhotoUri: Uri? = null
-    private var pendingCameraUri: Uri? = null
-    private var latitude: Double = 35.0844
-    private var longitude: Double = -106.6504
+    private var locationSignal: CancellationSignal? = null
 
     private val pickPhotoLauncher = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            selectedPhotoUri = uri
-            binding.photoPreview.setImageURI(uri)
-            binding.photoPreview.visibility = View.VISIBLE
+            processAndPreviewPhoto(uri)
         }
     }
 
     private val takePictureLauncher = registerForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { success ->
-        val cameraUri = pendingCameraUri
+        val cameraUri = viewModel.pendingCameraUri
+        viewModel.pendingCameraUri = null
         if (success && cameraUri != null) {
-            selectedPhotoUri = cameraUri
-            binding.photoPreview.setImageURI(cameraUri)
-            binding.photoPreview.visibility = View.VISIBLE
+            processAndPreviewPhoto(cameraUri)
+        }
+    }
+
+    private val cameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            launchCameraCapture()
+        } else {
+            view?.let { root ->
+                PermissionHelper.showDeniedWithSettingsAction(
+                    fragment = this,
+                    rootView = root,
+                    messageRes = R.string.camera_permission_denied,
+                    permission = Manifest.permission.CAMERA
+                )
+            }
         }
     }
 
@@ -60,9 +75,16 @@ class CreateAlertFragment : Fragment() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
         if (grants.values.any { it }) {
-            fetchGps()
+            fetchGps(showFeedback = true)
         } else {
-            Snackbar.make(binding.root, R.string.location_permission_denied, Snackbar.LENGTH_SHORT).show()
+            view?.let { root ->
+                PermissionHelper.showDeniedWithSettingsAction(
+                    fragment = this,
+                    rootView = root,
+                    messageRes = R.string.location_permission_denied,
+                    permission = Manifest.permission.ACCESS_FINE_LOCATION
+                )
+            }
         }
     }
 
@@ -79,8 +101,22 @@ class CreateAlertFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-        binding.lastSeenTimestampInput.setText(timestamp)
-        binding.gpsPreviewText.text = String.format(Locale.US, "%.5f, %.5f", latitude, longitude)
+        if (binding.lastSeenTimestampInput.text.isNullOrBlank()) {
+            binding.lastSeenTimestampInput.setText(timestamp)
+        }
+        updateGpsPreview()
+
+        viewModel.selectedPhotoUri?.let { uri ->
+            binding.photoPreview.setImageURI(uri)
+            binding.photoPreview.visibility = View.VISIBLE
+        }
+
+        if (DeviceLocationHelper.hasLocationPermission(requireContext()) &&
+            viewModel.latitude == CreateAlertViewModel.DEFAULT_LATITUDE &&
+            viewModel.longitude == CreateAlertViewModel.DEFAULT_LONGITUDE
+        ) {
+            fetchGps(showFeedback = false)
+        }
 
         binding.btnPickPhoto.setOnClickListener {
             val options = arrayOf(
@@ -94,27 +130,22 @@ class CreateAlertFragment : Fragment() {
                         0 -> pickPhotoLauncher.launch(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                         )
-                        1 -> {
-                            val uri = DeviceLocationHelper.createCameraImageUri(requireContext())
-                            pendingCameraUri = uri
-                            takePictureLauncher.launch(uri)
-                        }
+                        1 -> PermissionHelper.ensureCameraPermission(
+                            fragment = this,
+                            launcher = cameraPermissionLauncher,
+                            onGranted = ::launchCameraCapture
+                        )
                     }
                 }
                 .show()
         }
 
         binding.btnUseGps.setOnClickListener {
-            if (DeviceLocationHelper.hasLocationPermission(requireContext())) {
-                fetchGps()
-            } else {
-                locationPermissionLauncher.launch(
-                    arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION
-                    )
-                )
-            }
+            PermissionHelper.ensureLocationPermission(
+                fragment = this,
+                launcher = locationPermissionLauncher,
+                onGranted = { fetchGps(showFeedback = true) }
+            )
         }
 
         binding.btnSubmitAlert.setOnClickListener {
@@ -137,31 +168,71 @@ class CreateAlertFragment : Fragment() {
                 isMicrochipped = binding.microchippedSwitch.isChecked,
                 lastSeenTimestamp = lastSeenTimestamp,
                 lastSeenAddress = binding.lastSeenAddressInput.text?.toString()?.trim(),
-                latitude = latitude,
-                longitude = longitude,
-                photoUrl = selectedPhotoUri?.toString()
+                latitude = viewModel.latitude,
+                longitude = viewModel.longitude,
+                photoUrl = viewModel.selectedPhotoUri?.toString()
             )
             Snackbar.make(view, "Alert submitted", Snackbar.LENGTH_SHORT).show()
             findNavController().navigateUp()
         }
     }
 
-    private fun fetchGps() {
-        DeviceLocationHelper.fetchCurrentLocation(requireContext()) { coords ->
+    private fun launchCameraCapture() {
+        val uri = ImageMediaHelper.createCameraImageUri(requireContext())
+        viewModel.pendingCameraUri = uri
+        takePictureLauncher.launch(uri)
+    }
+
+    private fun processAndPreviewPhoto(sourceUri: Uri) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val processed = ImageMediaHelper.persistAndCompressImage(requireContext(), sourceUri)
+            if (_binding == null) return@launch
+            if (processed != null) {
+                viewModel.selectedPhotoUri = processed
+                binding.photoPreview.setImageURI(processed)
+                binding.photoPreview.visibility = View.VISIBLE
+            } else {
+                Snackbar.make(binding.root, R.string.photo_processing_failed, Snackbar.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun fetchGps(showFeedback: Boolean) {
+        locationSignal?.cancel()
+        locationSignal = DeviceLocationHelper.fetchCurrentLocation(requireContext()) { coords ->
             if (_binding == null) return@fetchCurrentLocation
             if (coords != null) {
-                latitude = coords.first
-                longitude = coords.second
-                binding.gpsPreviewText.text = String.format(Locale.US, "%.5f, %.5f", latitude, longitude)
-                Snackbar.make(binding.root, R.string.location_updated, Snackbar.LENGTH_SHORT).show()
-            } else {
+                viewModel.latitude = coords.first
+                viewModel.longitude = coords.second
+                updateGpsPreview()
+                populateAddressIfBlank(coords.first, coords.second)
+                if (showFeedback) {
+                    Snackbar.make(binding.root, R.string.location_updated, Snackbar.LENGTH_SHORT).show()
+                }
+            } else if (showFeedback) {
                 Snackbar.make(binding.root, R.string.location_unavailable, Snackbar.LENGTH_SHORT).show()
             }
         }
     }
 
+    private fun populateAddressIfBlank(lat: Double, lon: Double) {
+        if (!binding.lastSeenAddressInput.text.isNullOrBlank()) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val address = DeviceLocationHelper.reverseGeocode(requireContext(), lat, lon)
+            if (_binding != null && !address.isNullOrBlank() && binding.lastSeenAddressInput.text.isNullOrBlank()) {
+                binding.lastSeenAddressInput.setText(address)
+            }
+        }
+    }
+
+    private fun updateGpsPreview() {
+        binding.gpsPreviewText.text = String.format(Locale.US, "%.5f, %.5f", viewModel.latitude, viewModel.longitude)
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        locationSignal?.cancel()
+        locationSignal = null
         _binding = null
     }
 }

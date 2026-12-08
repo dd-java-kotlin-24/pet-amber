@@ -2,6 +2,7 @@ package edu.cnm.deepdive.petamber.app.adapter
 
 import android.net.Uri
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
@@ -14,6 +15,15 @@ import edu.cnm.deepdive.petamber.app.model.AlertUiModel
 
 class AlertAdapter(private val onAlertClick: (AlertUiModel) -> Unit) :
     ListAdapter<AlertUiModel, AlertAdapter.ViewHolder>(DIFF_CALLBACK) {
+
+    private var compactMode: Boolean = false
+
+    fun setCompactMode(compact: Boolean) {
+        if (compactMode != compact) {
+            compactMode = compact
+            notifyItemRangeChanged(0, itemCount)
+        }
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -37,6 +47,21 @@ class AlertAdapter(private val onAlertClick: (AlertUiModel) -> Unit) :
         }
 
         fun bind(item: AlertUiModel) {
+            val density = binding.root.resources.displayMetrics.density
+            val paddingPx = ((if (compactMode) 8 else 12) * density).toInt()
+            binding.cardContent.setPadding(paddingPx, paddingPx, paddingPx, paddingPx)
+
+            val photoSizePx = ((if (compactMode) 48 else 72) * density).toInt()
+            val photoParams = binding.petPhoto.layoutParams
+            if (photoParams.width != photoSizePx || photoParams.height != photoSizePx) {
+                photoParams.width = photoSizePx
+                photoParams.height = photoSizePx
+                binding.petPhoto.layoutParams = photoParams
+            }
+
+            binding.colorMarkings.visibility = if (compactMode) View.GONE else View.VISIBLE
+            binding.lastSeenAddress.visibility = if (compactMode) View.GONE else View.VISIBLE
+
             binding.petName.text = item.petName
             binding.speciesBreed.text = listOfNotNull(item.species, item.breed?.takeIf { it.isNotBlank() }).joinToString(" • ")
             binding.colorMarkings.text = item.colorMarkings

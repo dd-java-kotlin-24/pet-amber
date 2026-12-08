@@ -115,6 +115,7 @@ dependencies {
     // Common additional widgets
     implementation(libs.constraint.layout)
     implementation(libs.recycler.view)
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
 
     // Navigation framework libraries
     implementation(libs.navigation.fragment)

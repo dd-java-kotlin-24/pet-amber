@@ -9,13 +9,16 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.preference.PreferenceManager
 import com.google.android.material.chip.Chip
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import edu.cnm.deepdive.petamber.app.R
 import edu.cnm.deepdive.petamber.app.databinding.FragmentMapBinding
 import edu.cnm.deepdive.petamber.app.model.AlertStatus
 import edu.cnm.deepdive.petamber.app.model.AlertUiModel
+import edu.cnm.deepdive.petamber.app.util.AlertFilter
 import edu.cnm.deepdive.petamber.app.util.DeviceLocationHelper
+import edu.cnm.deepdive.petamber.app.viewmodel.AlertsFeedViewModel
 import edu.cnm.deepdive.petamber.app.viewmodel.MapViewModel
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -31,6 +34,8 @@ class MapFragment : Fragment() {
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
     private val viewModel: MapViewModel by viewModels()
+    private var searchRadiusMiles: Int = 5
+    private var customCenter: Pair<Double, Double>? = null
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -56,6 +61,7 @@ class MapFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupMapView()
+        applyRadiusPreference()
         setupObservers()
         setupFabMyLocation()
     }
@@ -71,20 +77,50 @@ class MapFragment : Fragment() {
         viewModel.alerts.observe(viewLifecycleOwner) { alerts ->
             updateMap(alerts)
         }
+        viewModel.profile.observe(viewLifecycleOwner) {
+            updateMap(viewModel.alerts.value.orEmpty())
+        }
         binding.chipActiveOnly.setOnCheckedChangeListener { _, _ ->
             updateMap(viewModel.alerts.value.orEmpty())
         }
         binding.chipShowTrails.setOnCheckedChangeListener { _, _ ->
             updateMap(viewModel.alerts.value.orEmpty())
         }
+        binding.chipRadiusFilter.setOnCheckedChangeListener { _, _ ->
+            updateMap(viewModel.alerts.value.orEmpty())
+        }
+    }
+
+    private fun applyRadiusPreference() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        searchRadiusMiles = prefs.getString("pref_search_radius", "5")?.toIntOrNull() ?: 5
+        binding.chipRadiusFilter.text = getString(R.string.map_filter_radius, searchRadiusMiles)
+    }
+
+    private fun resolveCenter(): Pair<Double, Double> {
+        customCenter?.let { return it }
+        val profile = viewModel.profile.value
+        val lat = profile?.homeLatitude ?: AlertsFeedViewModel.DEFAULT_LAT
+        val lon = profile?.homeLongitude ?: AlertsFeedViewModel.DEFAULT_LON
+        return lat to lon
     }
 
     private fun updateMap(alerts: List<AlertUiModel>) {
         binding.mapView.overlays.clear()
         val activeOnly = binding.chipActiveOnly.isChecked
         val showTrails = binding.chipShowTrails.isChecked
+        val applyRadius = binding.chipRadiusFilter.isChecked
+        val (centerLat, centerLon) = resolveCenter()
 
-        alerts.filter { !activeOnly || it.status == AlertStatus.ACTIVE_SEARCH }.forEach { alert ->
+        val filteredAlerts = AlertFilter.filter(
+            alerts = alerts,
+            status = if (activeOnly) AlertStatus.ACTIVE_SEARCH else null,
+            centerLat = if (applyRadius) centerLat else null,
+            centerLon = if (applyRadius) centerLon else null,
+            radiusMiles = if (applyRadius) searchRadiusMiles.toDouble() else null
+        )
+
+        filteredAlerts.forEach { alert ->
             val marker = Marker(binding.mapView)
             marker.position = GeoPoint(alert.lastSeenLatitude, alert.lastSeenLongitude)
             marker.title = alert.petName
@@ -142,8 +178,10 @@ class MapFragment : Fragment() {
     private fun centerOnDeviceLocation() {
         DeviceLocationHelper.fetchCurrentLocation(requireContext()) { coords ->
             if (coords != null) {
+                customCenter = coords
                 binding.mapView.controller.animateTo(GeoPoint(coords.first, coords.second))
                 binding.mapView.controller.setZoom(15.0)
+                updateMap(viewModel.alerts.value.orEmpty())
                 Toast.makeText(requireContext(), R.string.location_updated, Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(requireContext(), R.string.location_unavailable, Toast.LENGTH_SHORT).show()
@@ -154,6 +192,10 @@ class MapFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         _binding?.mapView?.onResume()
+        if (_binding != null) {
+            applyRadiusPreference()
+            updateMap(viewModel.alerts.value.orEmpty())
+        }
     }
 
     override fun onPause() {
