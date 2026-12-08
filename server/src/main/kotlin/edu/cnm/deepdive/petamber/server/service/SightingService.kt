@@ -43,7 +43,7 @@ interface SightingService {
                         sighting: Sighting): Sighting
 
     /*
-     * Deletes a sighting for the specified alert, if the alert is owned by the specified user.
+     * Deletes a sighting for the specified alert, if the alert or the sighting is owned by the specified user.
      *
      * @param alertId The `key` of the alert for which the sighting is being deleted.
      * @param sightingId The `key` of the sighting to be deleted.
