@@ -87,7 +87,6 @@ class Alert {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     @field:JsonView(AlertViews.Public::class, AlertViews.Update::class)
-    @field:NotNull(groups = [AlertViews.Update::class])
     lateinit var status: Status
 
     @Column(nullable = true, columnDefinition = "TEXT")

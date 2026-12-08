@@ -19,8 +19,18 @@ class AlertServiceTest {
 
     private val repository = mock(AlertRepository::class.java)
     private val service: AlertService = AlertServiceImpl(repository)
-    private val owner = UserProfile("owner", "Owner", "owner@example.test").apply { id = 1L }
-    private val neighbor = UserProfile("neighbor", "Neighbor", "neighbor@example.test").apply { id = 2L }
+    private val owner = UserProfile().apply {
+        id = 1L
+        oauthKey = "owner"
+        displayName = "Owner"
+        email = "owner@example.test"
+    }
+    private val neighbor = UserProfile().apply {
+        id = 2L
+        oauthKey = "neighbor"
+        displayName = "Neighbor"
+        email = "neighbor@example.test"
+    }
     private val key = UUID.randomUUID()
     private val stored = alert("Juniper", "gray").apply {
         id = 3L
