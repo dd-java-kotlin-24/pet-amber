@@ -17,7 +17,7 @@ interface AlertRepository : JpaRepository<Alert, Long> {
         left join Sighting sighting on sighting.alert = alert
         where alert.status = :status
         group by alert
-        order by max(sighting.sightingTimestamp) desc nulls last
+        order by max(sighting.timestamp) desc nulls last
     """)
     fun findByStatusOrderByLastSeenTimestampDesc(@Param("status") status: Alert.Status): List<Alert>
 
@@ -26,7 +26,7 @@ interface AlertRepository : JpaRepository<Alert, Long> {
         left join Sighting sighting on sighting.alert = alert
         where upper(alert.species) = upper(:species) and alert.status = :status
         group by alert
-        order by max(sighting.sightingTimestamp) desc nulls last
+        order by max(sighting.timestamp) desc nulls last
     """)
     fun findBySpeciesIgnoreCaseAndStatusOrderByLastSeenTimestampDesc(
         @Param("species") species: String,
@@ -40,8 +40,8 @@ interface AlertRepository : JpaRepository<Alert, Long> {
         where not exists (
             select 1 from Sighting later
             where later.alert = locatedAlert and (
-                later.sightingTimestamp > sighting.sightingTimestamp or
-                (later.sightingTimestamp = sighting.sightingTimestamp and later.id > sighting.id)
+                later.timestamp > sighting.timestamp or
+                (later.timestamp = sighting.timestamp and later.id > sighting.id)
             )
         )
     """)

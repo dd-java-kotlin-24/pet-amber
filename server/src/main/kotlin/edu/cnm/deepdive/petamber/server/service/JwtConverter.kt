@@ -19,8 +19,8 @@ class JwtConverter(private val userProfileService: UserProfileService) :
             oauthKey = source.subject as String,
             displayName = source.getClaimAsString("name") as String,
             email = source.getClaimAsString("email") as String,
-            phoneNumber = source.getClaimAsString("phone_number") as? String,
-            avatarUrl = source.getClaimAsString("picture") as? String,
+            phoneNumber = source.getClaimAsString("phone_number"),
+            avatarUrl = source.getClaimAsString("picture"),
         )
         return UsernamePasswordAuthenticationToken(user, source.tokenValue, grants)
     }

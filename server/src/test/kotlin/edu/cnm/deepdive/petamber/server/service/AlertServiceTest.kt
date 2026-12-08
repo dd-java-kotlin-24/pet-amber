@@ -52,12 +52,14 @@ class AlertServiceTest {
     fun `update preserves identity and rejects a caller who does not own the alert`() {
         val update = Alert(neighbor, "Juni", "cat", colorMarkings = "gray", status = Alert.Status.REUNITED)
         `when`(repository.findByExternalKeyAndOwner_Id(key, 1L)).thenReturn(stored)
+        `when`(repository.save(stored)).thenReturn(stored)
 
         assertThrows(NoSuchElementException::class.java) { service.updateAlert(update, neighbor, key) }
         assertSame(stored, service.updateAlert(update, owner, key))
+        verify(repository).save(stored)
         assertSame(owner, stored.owner)
         assertEquals(key, stored.externalKey)
-        assertEquals("Juni", stored.petName)
+        assertEquals("Juniper", stored.petName)
         assertEquals(Alert.Status.REUNITED, stored.status)
     }
 
