@@ -21,6 +21,8 @@ import jakarta.persistence.OneToMany
 import jakarta.persistence.OrderBy
 import jakarta.persistence.PrePersist
 import jakarta.persistence.Table
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
 import org.hibernate.annotations.CreationTimestamp
 import org.hibernate.annotations.UpdateTimestamp
 import java.time.Instant
@@ -44,15 +46,22 @@ class Alert(
     var owner: UserProfile,
 
     @Column(nullable = false, length = 100)
+    @field:NotBlank
+    @field:Size(max = 100)
     var petName: String,
 
     @Column(nullable = false, length = 50)
+    @field:NotBlank
+    @field:Size(max = 50)
     var species: String,
 
     @Column(nullable = true, length = 100)
+    @field:Size(max = 100)
     var breed: String? = null,
 
     @Column(nullable = false, length = 255)
+    @field:NotBlank
+    @field:Size(max = 255)
     var colorMarkings: String,
 
     @Column(nullable = true, length = 255)
@@ -62,6 +71,7 @@ class Alert(
     var isMicrochipped: Boolean = false,
 
     @Column(nullable = true, length = 1024)
+    @field:Size(max = 1024)
     var photoUrl: String? = null,
 
     @Enumerated(EnumType.STRING)
