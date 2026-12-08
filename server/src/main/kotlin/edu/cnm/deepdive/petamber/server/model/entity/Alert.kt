@@ -3,6 +3,8 @@ package edu.cnm.deepdive.petamber.server.model.entity
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.fasterxml.jackson.annotation.JsonView
+import edu.cnm.deepdive.petamber.server.view.AlertViews
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -33,6 +35,7 @@ import java.util.UUID
     ]
 )
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonView(AlertViews.Public::class)
 class Alert(
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
