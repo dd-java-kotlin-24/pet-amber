@@ -1,8 +1,10 @@
 package edu.cnm.deepdive.petamber.server.controller
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.fasterxml.jackson.annotation.JsonView
 import edu.cnm.deepdive.petamber.server.model.entity.UserProfile
 import edu.cnm.deepdive.petamber.server.service.UserProfileService
+import edu.cnm.deepdive.petamber.server.view.UserProfileViews
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
@@ -10,6 +12,7 @@ import jakarta.validation.constraints.Size
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
@@ -23,14 +26,17 @@ import org.springframework.web.server.ResponseStatusException
 import java.util.UUID
 
 @RestController
-@RequestMapping("/user-profiles")
-class UserProfileControllers(private val service: UserProfileService) {
+@RequestMapping("/users")
+@Validated
+class UserProfileController(private val service: UserProfileService) {
 
     @GetMapping("/me")
+    @JsonView(UserProfileViews.Restricted::class)
     fun getCurrentProfile(@AuthenticationPrincipal requestor: UserProfile?): UserProfile =
         requireRequestor(requestor)
 
     @GetMapping("/{key}")
+    @JsonView(UserProfileViews.Public::class)
     fun getProfile(
         @PathVariable key: UUID,
         @AuthenticationPrincipal requestor: UserProfile?
@@ -41,9 +47,10 @@ class UserProfileControllers(private val service: UserProfileService) {
     }
 
     @PutMapping("/me")
+    @JsonView(UserProfileViews.Restricted::class)
     fun updateCurrentProfile(
         @AuthenticationPrincipal requestor: UserProfile?,
-        @Valid @RequestBody update: ProfileUpdate
+        @Valid @RequestBody update: UserProfile
     ): UserProfile {
         val profile = requireRequestor(requestor)
         val changes = UserProfile(
@@ -63,22 +70,15 @@ class UserProfileControllers(private val service: UserProfileService) {
     }
 
     @ExceptionHandler(NoSuchElementException::class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ResponseStatus(value = HttpStatus.NOT_FOUND, reason = "User does not exist")
     fun handleMissingProfile() = Unit
 
     @ExceptionHandler(DataIntegrityViolationException::class)
-    @ResponseStatus(HttpStatus.CONFLICT)
+    @ResponseStatus(value = HttpStatus.CONFLICT, reason = "Display name conflicts with existing user")
     fun handleProfileConflict() = Unit
 
     private fun requireRequestor(requestor: UserProfile?): UserProfile =
         requestor ?: throw ResponseStatusException(HttpStatus.UNAUTHORIZED)
-
-    data class ProfileUpdate(
-        @field:NotBlank @field:Size(max = 100) val displayName: String,
-        @field:NotBlank @field:Email @field:Size(max = 255) val email: String,
-        @field:Size(max = 1024) val avatarUrl: String? = null,
-        @field:Size(max = 30) val phoneNumber: String? = null
-    )
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     data class ProfileSummary(val key: UUID?, val displayName: String, val avatarUrl: String?)
