@@ -9,7 +9,7 @@ interface AlertService {
      * Adds a new alert to the database.
      *
      * @param alert The [Alert] to be added.
-     * @param userProfile The user profile associated with the alert.
+     * @param userProfile The user profile that is the owner of the alert.
      * @return The newly added alert.
      */
     fun addAlert(alert: Alert, userProfile: UserProfile): Alert

@@ -37,31 +37,6 @@ import java.util.UUID
 @JsonView(UserProfileViews.Public::class)
 class UserProfile(
 
-    @Column(nullable = false, updatable = false, unique = true, length = 255)
-    @JsonIgnore
-    var oauthKey: String,
-
-    @Column(nullable = false, length = 100)
-    @field:NotBlank
-    @field:Size(max = 100)
-    var displayName: String,
-
-    @Column(nullable = false, unique = true, length = 255)
-    @field:NotBlank
-    @field:Email
-    @field:Size(max = 255)
-    @JsonView(UserProfileViews.Restricted::class)
-    var email: String,
-
-    @Column(nullable = true, length = 1024)
-    @field:Size(max = 1024)
-    var avatarUrl: String? = null,
-
-    @Column(nullable = true, length = 30)
-    @field:Size(max = 30)
-    @JsonView(UserProfileViews.Restricted::class)
-    var phoneNumber: String? = null,
-
 ) {
 
     @Id
@@ -73,6 +48,31 @@ class UserProfile(
     @Column(nullable = false, updatable = false, unique = true, length = 30)
     @JsonProperty(value = "key", access = JsonProperty.Access.READ_ONLY)
     var externalKey: UUID? = null
+
+    @Column(nullable = false, updatable = false, unique = true, length = 255)
+    @JsonIgnore
+    var oauthKey: String? = null
+
+    @Column(nullable = false, length = 100)
+    @field:NotBlank
+    @field:Size(max = 100)
+    lateinit var displayName: String
+
+    @Column(nullable = false, unique = true, length = 255)
+    @field:NotBlank
+    @field:Email
+    @field:Size(max = 255)
+    @JsonView(UserProfileViews.Restricted::class)
+    lateinit var email: String
+
+    @Column(nullable = true, length = 1024)
+    @field:Size(max = 1024)
+    var avatarUrl: String? = null
+
+    @Column(nullable = true, length = 30)
+    @field:Size(max = 30)
+    @JsonView(UserProfileViews.Restricted::class)
+    var phoneNumber: String? = null
 
     @Column(nullable = false, updatable = false)
     @CreationTimestamp

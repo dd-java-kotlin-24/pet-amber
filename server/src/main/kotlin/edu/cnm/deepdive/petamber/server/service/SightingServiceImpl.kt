@@ -25,19 +25,19 @@ internal class SightingServiceImpl(
     @Transactional
     override fun addSighting(alertId: UUID, userProfile: UserProfile, sighting: Sighting): Sighting =
         sightingRepository.save(
-            Sighting(
-                alert = findAlert(alertId),
-                spotter = userProfile,
-                timestamp = sighting.timestamp,
-                latitude = sighting.latitude,
-                longitude = sighting.longitude,
-                address = sighting.address,
-                photoUrl = sighting.photoUrl,
-                locationDescription = sighting.locationDescription,
-                direction = sighting.direction,
-                directionNotes = sighting.directionNotes,
+            Sighting().apply {
+                alert = findAlert(alertId)
+                spotter = userProfile
+                timestamp = sighting.timestamp
+                latitude = sighting.latitude
+                longitude = sighting.longitude
+                address = sighting.address
+                photoUrl = sighting.photoUrl
+                locationDescription = sighting.locationDescription
+                direction = sighting.direction
+                directionNotes = sighting.directionNotes
                 notes = sighting.notes
-            )
+            }
         )
 
     @Transactional

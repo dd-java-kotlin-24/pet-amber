@@ -3,6 +3,8 @@ package edu.cnm.deepdive.petamber.server.model.entity
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.fasterxml.jackson.annotation.JsonView
+import edu.cnm.deepdive.petamber.server.view.AlertViews
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -19,6 +21,10 @@ import jakarta.persistence.OneToMany
 import jakarta.persistence.OrderBy
 import jakarta.persistence.PrePersist
 import jakarta.persistence.Table
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
+import jakarta.validation.groups.Default
 import org.hibernate.annotations.CreationTimestamp
 import org.hibernate.annotations.UpdateTimestamp
 import java.time.Instant
@@ -33,42 +39,59 @@ import java.util.UUID
     ]
 )
 @JsonInclude(JsonInclude.Include.NON_NULL)
-class Alert(
+@JsonView(AlertViews.Public::class)
+class Alert {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false, updatable = false)
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    var owner: UserProfile,
+    lateinit var owner: UserProfile
 
     @Column(nullable = false, length = 100)
-    var petName: String,
+    @field:JsonView(AlertViews.Public::class, AlertViews.Create::class)
+    @field:NotBlank
+    @field:Size(max = 100)
+    lateinit var petName: String
 
     @Column(nullable = false, length = 50)
-    var species: String,
+    @field:JsonView(AlertViews.Public::class, AlertViews.Create::class)
+    @field:NotBlank
+    @field:Size(max = 50)
+    lateinit var species: String
 
     @Column(nullable = true, length = 100)
-    var breed: String? = null,
+    @field:JsonView(AlertViews.Public::class, AlertViews.Create::class)
+    @field:Size(max = 100)
+    var breed: String? = null
 
     @Column(nullable = false, length = 255)
-    var colorMarkings: String,
+    @field:JsonView(AlertViews.Public::class, AlertViews.Create::class, AlertViews.Update::class)
+    @field:NotBlank(groups = [Default::class, AlertViews.Update::class])
+    @field:Size(max = 255, groups = [Default::class, AlertViews.Update::class])
+    lateinit var colorMarkings: String
 
     @Column(nullable = true, length = 255)
-    var collarDescription: String? = null,
+    @field:JsonView(AlertViews.Public::class, AlertViews.Create::class, AlertViews.Update::class)
+    @field:Size(max = 255, groups = [Default::class, AlertViews.Update::class])
+    var collarDescription: String? = null
 
     @Column(nullable = false)
-    var isMicrochipped: Boolean = false,
+    @field:JsonView(AlertViews.Public::class, AlertViews.Create::class, AlertViews.Update::class)
+    var isMicrochipped: Boolean = false
 
     @Column(nullable = true, length = 1024)
-    var photoUrl: String? = null,
+    @field:JsonView(AlertViews.Public::class, AlertViews.Create::class, AlertViews.Update::class)
+    @field:Size(max = 1024, groups = [Default::class, AlertViews.Update::class])
+    var photoUrl: String? = null
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    var status: Status = Status.ACTIVE_SEARCH,
+    @field:JsonView(AlertViews.Public::class, AlertViews.Update::class)
+    lateinit var status: Status
 
     @Column(nullable = true, columnDefinition = "TEXT")
+    @field:JsonView(AlertViews.Public::class, AlertViews.Update::class)
     var resolutionNotes: String? = null
-
-) {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -103,6 +126,8 @@ class Alert(
     val sightings: List<Sighting>
         @JsonIgnore
         get() = _sightings.toList()
+
+    internal fun initialStatus(): Status = if (::status.isInitialized) status else Status.ACTIVE_SEARCH
 
     @PrePersist
     fun generateFieldValues() {

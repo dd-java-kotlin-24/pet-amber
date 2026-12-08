@@ -21,13 +21,13 @@ internal class UserProfileServiceImpl(private val repository: UserProfileReposit
         phoneNumber: String?
     ): UserProfile =
         repository.findByOauthKey(oauthKey) ?: repository.save(
-            UserProfile(
-                oauthKey = oauthKey,
-                displayName = displayName,
-                email = email,
-                avatarUrl = avatarUrl,
-                phoneNumber = phoneNumber
-            )
+            UserProfile().apply {
+                this.oauthKey = oauthKey
+                this.displayName = displayName
+                this.email = email
+                this.avatarUrl = avatarUrl
+                this.phoneNumber = phoneNumber
+            }
         )
 
     override fun getUserProfile(key: UUID): UserProfile =
