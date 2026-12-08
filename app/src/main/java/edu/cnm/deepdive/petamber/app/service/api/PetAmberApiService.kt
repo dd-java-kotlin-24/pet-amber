@@ -44,9 +44,9 @@ interface PetAmberApiService {
         @Body request: CreateSightingRequest
     ): SightingDto
 
-    @GET("profiles/me")
+    @GET("users/me")
     suspend fun getMyProfile(): UserProfileDto
 
-    @PUT("profiles/me")
+    @PUT("users/me")
     suspend fun updateMyProfile(@Body request: UpdateProfileRequest): UserProfileDto
 }
