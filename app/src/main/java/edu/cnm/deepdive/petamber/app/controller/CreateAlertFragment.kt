@@ -47,8 +47,8 @@ class CreateAlertFragment : Fragment() {
     private val takePictureLauncher = registerForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { success ->
-        val cameraUri = viewModel.pendingCameraUri
-        viewModel.pendingCameraUri = null
+        val cameraUri = viewModel.pendingCameraUrl?.let(Uri::parse)
+        viewModel.pendingCameraUrl = null
         if (success && cameraUri != null) {
             processAndPreviewPhoto(cameraUri)
         }
@@ -106,8 +106,8 @@ class CreateAlertFragment : Fragment() {
         }
         updateGpsPreview()
 
-        viewModel.selectedPhotoUri?.let { uri ->
-            binding.photoPreview.setImageURI(uri)
+        viewModel.selectedPhotoUrl?.let { url ->
+            binding.photoPreview.setImageURI(Uri.parse(url))
             binding.photoPreview.visibility = View.VISIBLE
         }
 
@@ -148,6 +148,24 @@ class CreateAlertFragment : Fragment() {
             )
         }
 
+        childFragmentManager.setFragmentResultListener(
+            MapPickerDialogFragment.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, bundle ->
+            val lat = bundle.getDouble(MapPickerDialogFragment.EXTRA_LATITUDE)
+            val lon = bundle.getDouble(MapPickerDialogFragment.EXTRA_LONGITUDE)
+            viewModel.latitude = lat
+            viewModel.longitude = lon
+            updateGpsPreview()
+            populateAddressIfBlank(lat, lon)
+            Snackbar.make(binding.root, R.string.location_updated, Snackbar.LENGTH_SHORT).show()
+        }
+
+        binding.btnPickOnMap.setOnClickListener {
+            MapPickerDialogFragment.newInstance(viewModel.latitude, viewModel.longitude)
+                .show(childFragmentManager, "create_alert_map_picker")
+        }
+
         binding.btnSubmitAlert.setOnClickListener {
             val petName = binding.petNameInput.text?.toString()?.trim().orEmpty()
             val species = binding.speciesInput.text?.toString()?.trim().orEmpty()
@@ -170,7 +188,7 @@ class CreateAlertFragment : Fragment() {
                 lastSeenAddress = binding.lastSeenAddressInput.text?.toString()?.trim(),
                 latitude = viewModel.latitude,
                 longitude = viewModel.longitude,
-                photoUrl = viewModel.selectedPhotoUri?.toString()
+                photoUrl = viewModel.selectedPhotoUrl
             )
             Snackbar.make(view, "Alert submitted", Snackbar.LENGTH_SHORT).show()
             findNavController().navigateUp()
@@ -179,7 +197,7 @@ class CreateAlertFragment : Fragment() {
 
     private fun launchCameraCapture() {
         val uri = ImageMediaHelper.createCameraImageUri(requireContext())
-        viewModel.pendingCameraUri = uri
+        viewModel.pendingCameraUrl = uri.toString()
         takePictureLauncher.launch(uri)
     }
 
@@ -188,7 +206,7 @@ class CreateAlertFragment : Fragment() {
             val processed = ImageMediaHelper.persistAndCompressImage(requireContext(), sourceUri)
             if (_binding == null) return@launch
             if (processed != null) {
-                viewModel.selectedPhotoUri = processed
+                viewModel.selectedPhotoUrl = processed.toString()
                 binding.photoPreview.setImageURI(processed)
                 binding.photoPreview.visibility = View.VISIBLE
             } else {

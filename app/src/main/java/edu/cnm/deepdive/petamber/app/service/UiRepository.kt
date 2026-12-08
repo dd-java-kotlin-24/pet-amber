@@ -190,7 +190,10 @@ class UiRepository @Inject constructor(
             status = AlertStatus.ACTIVE_SEARCH,
             resolutionNotes = null
         )
+        val existing = _alertMap.toMap()
+        _alertMap.clear()
         _alertMap[alert.externalKey] = alert
+        _alertMap.putAll(existing)
         _sightingsMap[alert.externalKey] = mutableListOf()
         _alerts.value = _alertMap.values.toList()
         ioScope.launch {

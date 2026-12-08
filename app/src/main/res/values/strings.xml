@@ -26,6 +26,10 @@
     <string name="hint_last_seen_timestamp">Last Seen Time</string>
     <string name="btn_pick_photo">Pick Photo</string>
     <string name="btn_use_gps">Use GPS</string>
+    <string name="btn_pick_on_map">Pick on Map</string>
+    <string name="title_pick_location_on_map">Pick Location on Map</string>
+    <string name="map_picker_hint">Tap the map or drag the pin to set the location</string>
+    <string name="btn_confirm_location">Use This Location</string>
     <string name="btn_submit_alert">Submit Alert</string>
     <string name="error_required_field">This field is required</string>
     <string name="label_sightings_timeline">Sightings Timeline</string>

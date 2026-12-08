@@ -1,6 +1,5 @@
 package edu.cnm.deepdive.petamber.app.viewmodel
 
-import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -18,16 +17,16 @@ class AlertDetailViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    var pendingSightingPhotoUri: Uri?
-        get() = savedStateHandle.get<String>(KEY_SIGHTING_PHOTO_URI)?.let(Uri::parse)
+    var pendingSightingPhotoUrl: String?
+        get() = savedStateHandle[KEY_SIGHTING_PHOTO_URI]
         set(value) {
-            savedStateHandle[KEY_SIGHTING_PHOTO_URI] = value?.toString()
+            savedStateHandle[KEY_SIGHTING_PHOTO_URI] = value
         }
 
-    var pendingCameraUri: Uri?
-        get() = savedStateHandle.get<String>(KEY_SIGHTING_CAMERA_URI)?.let(Uri::parse)
+    var pendingCameraUrl: String?
+        get() = savedStateHandle[KEY_SIGHTING_CAMERA_URI]
         set(value) {
-            savedStateHandle[KEY_SIGHTING_CAMERA_URI] = value?.toString()
+            savedStateHandle[KEY_SIGHTING_CAMERA_URI] = value
         }
 
     var sightingLat: Double
@@ -43,8 +42,8 @@ class AlertDetailViewModel @Inject constructor(
         }
 
     fun resetSightingDraft() {
-        pendingSightingPhotoUri = null
-        pendingCameraUri = null
+        pendingSightingPhotoUrl = null
+        pendingCameraUrl = null
         sightingLat = DEFAULT_LATITUDE
         sightingLon = DEFAULT_LONGITUDE
     }

@@ -79,6 +79,15 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:text="@string/btn_use_gps" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_sighting_map_picker"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/btn_pick_on_map" />
     </LinearLayout>
 
     <TextView

@@ -1,6 +1,7 @@
 package edu.cnm.deepdive.petamber.app.controller
 
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,6 +16,7 @@ import edu.cnm.deepdive.petamber.app.R
 import edu.cnm.deepdive.petamber.app.adapter.AlertAdapter
 import edu.cnm.deepdive.petamber.app.databinding.FragmentAlertsFeedBinding
 import edu.cnm.deepdive.petamber.app.model.AlertStatus
+import edu.cnm.deepdive.petamber.app.util.DeviceLocationHelper
 import edu.cnm.deepdive.petamber.app.viewmodel.AlertsFeedViewModel
 
 @AndroidEntryPoint
@@ -25,6 +27,7 @@ class AlertsFeedFragment : Fragment() {
 
     private val viewModel: AlertsFeedViewModel by viewModels()
     private var alertAdapter: AlertAdapter? = null
+    private var locationSignal: CancellationSignal? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -74,6 +77,18 @@ class AlertsFeedFragment : Fragment() {
             viewModel.setStatusFilter(status)
         }
 
+        binding.chipRadiusFilter.setOnCheckedChangeListener { _, _ ->
+            applyPreferences()
+        }
+
+        if (DeviceLocationHelper.hasLocationPermission(requireContext())) {
+            locationSignal = DeviceLocationHelper.fetchCurrentLocation(requireContext()) { coords ->
+                if (_binding != null && coords != null) {
+                    viewModel.setReferenceLocation(coords.first, coords.second)
+                }
+            }
+        }
+
         viewModel.filteredAlerts.observe(viewLifecycleOwner) { alerts ->
             adapter.submitList(alerts)
             binding.emptyView.visibility = if (alerts.isEmpty()) View.VISIBLE else View.GONE
@@ -100,11 +115,14 @@ class AlertsFeedFragment : Fragment() {
         val compactCards = prefs.getBoolean("pref_compact_cards", false)
         val searchRadius = prefs.getString("pref_search_radius", "5")?.toDoubleOrNull() ?: 5.0
         alertAdapter?.setCompactMode(compactCards)
-        viewModel.setSearchRadiusMiles(searchRadius)
+        binding.chipRadiusFilter.text = getString(R.string.map_filter_radius, searchRadius.toInt())
+        viewModel.setSearchRadiusMiles(if (binding.chipRadiusFilter.isChecked) searchRadius else null)
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        locationSignal?.cancel()
+        locationSignal = null
         alertAdapter = null
         _binding = null
     }

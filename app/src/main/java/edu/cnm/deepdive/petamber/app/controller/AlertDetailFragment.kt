@@ -55,8 +55,8 @@ class AlertDetailFragment : Fragment() {
     private val sightingCameraLauncher = registerForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { success ->
-        val cameraUri = viewModel.pendingCameraUri
-        viewModel.pendingCameraUri = null
+        val cameraUri = viewModel.pendingCameraUrl?.let(Uri::parse)
+        viewModel.pendingCameraUrl = null
         if (success && cameraUri != null) {
             processAndPreviewSightingPhoto(cameraUri)
         }
@@ -110,8 +110,25 @@ class AlertDetailFragment : Fragment() {
         setupRecyclerView()
         observeAlertDetails()
         observeSightings()
+        setupMapPickerResultListener()
         setupReportSightingButton()
         setupResolveAlertButton()
+    }
+
+    private fun setupMapPickerResultListener() {
+        childFragmentManager.setFragmentResultListener(
+            MapPickerDialogFragment.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, bundle ->
+            val lat = bundle.getDouble(MapPickerDialogFragment.EXTRA_LATITUDE)
+            val lon = bundle.getDouble(MapPickerDialogFragment.EXTRA_LONGITUDE)
+            viewModel.sightingLat = lat
+            viewModel.sightingLon = lon
+            activeSightingDialogBinding?.let { dialogBinding ->
+                updateSightingGpsPreview(dialogBinding)
+                populateSightingAddressIfBlank(dialogBinding, lat, lon)
+            }
+        }
     }
 
     private fun setupRecyclerView() {
@@ -211,6 +228,11 @@ class AlertDetailFragment : Fragment() {
                 )
             }
 
+            dialogBinding.btnSightingMapPicker.setOnClickListener {
+                MapPickerDialogFragment.newInstance(viewModel.sightingLat, viewModel.sightingLon)
+                    .show(childFragmentManager, "sighting_map_picker")
+            }
+
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.title_report_sighting)
                 .setView(dialogBinding.root)
@@ -229,7 +251,7 @@ class AlertDetailFragment : Fragment() {
                         notes = notes,
                         latitude = viewModel.sightingLat,
                         longitude = viewModel.sightingLon,
-                        photoUrl = viewModel.pendingSightingPhotoUri?.toString()
+                        photoUrl = viewModel.pendingSightingPhotoUrl
                     )
                 }
                 .setNegativeButton(android.R.string.cancel) { dialog, _ -> dialog.dismiss() }
@@ -244,7 +266,7 @@ class AlertDetailFragment : Fragment() {
 
     private fun launchSightingCameraCapture() {
         val uri = ImageMediaHelper.createCameraImageUri(requireContext())
-        viewModel.pendingCameraUri = uri
+        viewModel.pendingCameraUrl = uri.toString()
         sightingCameraLauncher.launch(uri)
     }
 
@@ -253,7 +275,7 @@ class AlertDetailFragment : Fragment() {
             val processed = ImageMediaHelper.persistAndCompressImage(requireContext(), sourceUri)
             if (_binding == null) return@launch
             if (processed != null) {
-                viewModel.pendingSightingPhotoUri = processed
+                viewModel.pendingSightingPhotoUrl = processed.toString()
                 activeSightingDialogBinding?.sightingPhotoPreview?.apply {
                     setImageURI(processed)
                     visibility = View.VISIBLE

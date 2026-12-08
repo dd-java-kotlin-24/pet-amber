@@ -1,6 +1,5 @@
 package edu.cnm.deepdive.petamber.app.viewmodel
 
-import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,16 +13,16 @@ class CreateAlertViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    var selectedPhotoUri: Uri?
-        get() = savedStateHandle.get<String>(KEY_SELECTED_PHOTO_URI)?.let(Uri::parse)
+    var selectedPhotoUrl: String?
+        get() = savedStateHandle[KEY_SELECTED_PHOTO_URI]
         set(value) {
-            savedStateHandle[KEY_SELECTED_PHOTO_URI] = value?.toString()
+            savedStateHandle[KEY_SELECTED_PHOTO_URI] = value
         }
 
-    var pendingCameraUri: Uri?
-        get() = savedStateHandle.get<String>(KEY_PENDING_CAMERA_URI)?.let(Uri::parse)
+    var pendingCameraUrl: String?
+        get() = savedStateHandle[KEY_PENDING_CAMERA_URI]
         set(value) {
-            savedStateHandle[KEY_PENDING_CAMERA_URI] = value?.toString()
+            savedStateHandle[KEY_PENDING_CAMERA_URI] = value
         }
 
     var latitude: Double
