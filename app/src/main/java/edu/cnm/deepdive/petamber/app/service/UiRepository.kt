@@ -1,9 +1,11 @@
 package edu.cnm.deepdive.petamber.app.service
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
+import dagger.hilt.android.qualifiers.ApplicationContext
 import edu.cnm.deepdive.petamber.app.model.AlertStatus
 import edu.cnm.deepdive.petamber.app.model.AlertUiModel
 import edu.cnm.deepdive.petamber.app.model.SightingUiModel
@@ -30,8 +32,14 @@ import javax.inject.Singleton
 @Singleton
 class UiRepository @Inject constructor(
     private val apiService: PetAmberApiService,
-    private val authInterceptor: AuthInterceptor
+    private val authInterceptor: AuthInterceptor,
+    @param:ApplicationContext private val context: Context?
 ) {
+
+    constructor(
+        apiService: PetAmberApiService,
+        authInterceptor: AuthInterceptor
+    ) : this(apiService, authInterceptor, null)
 
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -49,6 +57,7 @@ class UiRepository @Inject constructor(
 
     private val _alertMap = mutableMapOf<String, AlertUiModel>()
     private val _sightingsMap = mutableMapOf<String, MutableList<SightingUiModel>>()
+    private val _savedProfilesByEmail = mutableMapOf<String, UserProfileUiModel>()
 
     init {
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
@@ -307,6 +316,25 @@ class UiRepository @Inject constructor(
         }
     }
 
+    fun onSignedIn(defaultDisplayName: String, email: String) {
+        val current = _profile.value
+        val existingForEmail = when {
+            current != null && current.email.equals(email, ignoreCase = true) -> current
+            else -> _savedProfilesByEmail[email.lowercase()] ?: loadProfileFromPrefs(email)
+        }
+        val resolved = existingForEmail ?: UserProfileUiModel(
+            displayName = defaultDisplayName,
+            email = email,
+            phoneNumber = null,
+            homeLatitude = current?.homeLatitude,
+            homeLongitude = current?.homeLongitude
+        )
+        _savedProfilesByEmail[email.lowercase()] = resolved
+        saveProfileToPrefs(resolved)
+        _profile.value = resolved
+        refreshProfile()
+    }
+
     fun updateProfile(
         displayName: String,
         email: String,
@@ -316,13 +344,16 @@ class UiRepository @Inject constructor(
     ) {
         val lat = homeLatitude ?: _profile.value?.homeLatitude
         val lng = homeLongitude ?: _profile.value?.homeLongitude
-        _profile.value = UserProfileUiModel(
+        val updated = UserProfileUiModel(
             displayName = displayName,
             email = email,
             phoneNumber = phoneNumber,
             homeLatitude = lat,
             homeLongitude = lng
         )
+        _savedProfilesByEmail[email.lowercase()] = updated
+        saveProfileToPrefs(updated)
+        _profile.value = updated
         ioScope.launch {
             runCatching {
                 apiService.updateMyProfile(
@@ -333,7 +364,10 @@ class UiRepository @Inject constructor(
                     )
                 )
             }.onSuccess { remote ->
-                _profile.postValue(remote.toUiModel(localHomeLatitude = lat, localHomeLongitude = lng))
+                val synced = remote.toUiModel(localHomeLatitude = lat, localHomeLongitude = lng)
+                _savedProfilesByEmail[email.lowercase()] = synced
+                saveProfileToPrefs(synced)
+                _profile.postValue(synced)
                 _syncError.postValue(null)
             }.onFailure { err ->
                 Log.w("UiRepository", "Offline/fallback updateProfile: ${err.message}")
@@ -346,10 +380,14 @@ class UiRepository @Inject constructor(
         authInterceptor.setToken(token)
     }
 
-    fun refreshAlerts() {
+    fun refreshAlerts(
+        latitude: Double = _profile.value?.homeLatitude ?: 35.0844,
+        longitude: Double = _profile.value?.homeLongitude ?: -106.6504,
+        distance: Double = 25.0
+    ) {
         _isRefreshing.value = true
         ioScope.launch {
-            runCatching { apiService.getAlerts() }
+            runCatching { apiService.getAlerts(latitude, longitude, distance) }
                 .onSuccess { remoteAlerts ->
                     _alertMap.clear()
                     remoteAlerts.forEach { dto ->
@@ -377,12 +415,13 @@ class UiRepository @Inject constructor(
             runCatching { apiService.getMyProfile() }
                 .onSuccess { remote ->
                     val current = _profile.value
-                    _profile.postValue(
-                        remote.toUiModel(
-                            localHomeLatitude = current?.homeLatitude,
-                            localHomeLongitude = current?.homeLongitude
-                        )
+                    val synced = remote.toUiModel(
+                        localHomeLatitude = current?.homeLatitude,
+                        localHomeLongitude = current?.homeLongitude
                     )
+                    _savedProfilesByEmail[synced.email.lowercase()] = synced
+                    saveProfileToPrefs(synced)
+                    _profile.postValue(synced)
                     _syncError.postValue(null)
                 }
                 .onFailure { err ->
@@ -390,5 +429,42 @@ class UiRepository @Inject constructor(
                     _syncError.postValue(err.message)
                 }
         }
+    }
+
+    private fun saveProfileToPrefs(profile: UserProfileUiModel) {
+        val prefs = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) ?: return
+        val keyPrefix = profile.email.lowercase()
+        prefs.edit()
+            .putString("${keyPrefix}_displayName", profile.displayName)
+            .putString("${keyPrefix}_phoneNumber", profile.phoneNumber)
+            .apply {
+                if (profile.homeLatitude != null) {
+                    putString("${keyPrefix}_homeLat", profile.homeLatitude.toString())
+                }
+                if (profile.homeLongitude != null) {
+                    putString("${keyPrefix}_homeLon", profile.homeLongitude.toString())
+                }
+            }
+            .apply()
+    }
+
+    private fun loadProfileFromPrefs(email: String): UserProfileUiModel? {
+        val prefs = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) ?: return null
+        val keyPrefix = email.lowercase()
+        val displayName = prefs.getString("${keyPrefix}_displayName", null) ?: return null
+        val phoneNumber = prefs.getString("${keyPrefix}_phoneNumber", null)
+        val homeLat = prefs.getString("${keyPrefix}_homeLat", null)?.toDoubleOrNull()
+        val homeLon = prefs.getString("${keyPrefix}_homeLon", null)?.toDoubleOrNull()
+        return UserProfileUiModel(
+            displayName = displayName,
+            email = email,
+            phoneNumber = phoneNumber,
+            homeLatitude = homeLat,
+            homeLongitude = homeLon
+        )
+    }
+
+    companion object {
+        private const val PREFS_NAME = "pet_amber_profiles"
     }
 }

@@ -47,9 +47,15 @@ class SessionManagerImpl @Inject constructor(
     private suspend fun activateSession(credential: AuthCredential): UserProfileUiModel {
         val displayName = tokenParser.extractName(credential.idToken)
         val email = tokenParser.extractEmail(credential.idToken) ?: ""
-        val user = UserProfileUiModel(displayName = displayName, email = email, phoneNumber = null, homeLatitude = null, homeLongitude = null)
         authInterceptor.setToken(credential.idToken)
-        uiRepository.updateProfile(displayName, email, null, null, null)
+        uiRepository.onSignedIn(defaultDisplayName = displayName, email = email)
+        val user = uiRepository.profile.value ?: UserProfileUiModel(
+            displayName = displayName,
+            email = email,
+            phoneNumber = null,
+            homeLatitude = null,
+            homeLongitude = null
+        )
         mutableState.value = SessionState.SignedIn(user, credential)
         return user
     }
