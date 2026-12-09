@@ -67,7 +67,6 @@ def generate_png():
         ("", "display_name", "VARCHAR(100) NN"),
         ("", "avatar_url", "VARCHAR(1024) NULL"),
         ("", "phone_number", "VARCHAR(30) NULL"),
-        ("", "latitude / longitude", "DOUBLE (Non-UQ)"),
         ("", "created", "TIMESTAMPTZ NN")
     ]
     draw_card(60, 130, 350, 270, (30, 58, 138), "USER_PROFILE (user_profile)", user_fields)
@@ -83,9 +82,6 @@ def generate_png():
         ("", "collar_description", "VARCHAR(255) NULL"),
         ("", "is_microchipped", "BOOLEAN NN"),
         ("ATT", "photo_url (Cloud)", "VARCHAR(1024) NULL"),
-        ("", "last_seen_timestamp", "TIMESTAMPTZ NN"),
-        ("", "last_seen_lat / lng", "DOUBLE PRECISION"),
-        ("", "last_seen_address", "VARCHAR(255) NULL"),
         ("", "status (Enum)", "ACTIVE|REUNITED|CLOSED"),
         ("", "resolution_notes", "TEXT NULL"),
         ("", "created / updated", "TIMESTAMPTZ NN")
@@ -99,10 +95,11 @@ def generate_png():
         ("FK1", "alert_id", "BIGINT (CASCADE)"),
         ("FK2", "spotter_id", "BIGINT (RESTRICT)"),
         ("ATT", "photo_url (Evidence)", "VARCHAR(1024) NULL"),
-        ("", "sighting_timestamp", "TIMESTAMPTZ NN"),
+        ("", "timestamp", "TIMESTAMPTZ NN"),
         ("", "latitude / longitude", "DOUBLE PRECISION"),
+        ("", "address", "VARCHAR(255) NULL"),
         ("", "location_description", "VARCHAR(255) NULL"),
-        ("", "direction (Enum)", "COMPASS 8-WAY"),
+        ("", "direction (Enum)", "COMPASS + UNKNOWN"),
         ("", "direction_notes", "VARCHAR(255) NULL"),
         ("", "notes / created", "TEXT, TIMESTAMPTZ")
     ]
@@ -142,8 +139,8 @@ def generate_png():
     draw.rounded_rectangle([75, 742, 445, 845], radius=6, fill=(15, 23, 42))
     draw.text((85, 754), "Path B Architecture Highlights:", fill=(56, 189, 248), font=font_body_bold)
     draw.text((85, 774), "• Zero many-to-many tables (pure 1:0..* hierarchy)", fill=(203, 213, 225), font=font_small)
-    draw.text((85, 792), "• User latitude/longitude stored non-uniquely", fill=(203, 213, 225), font=font_small)
-    draw.text((85, 810), "• Alert holds pet traits + initial last_seen_* data", fill=(203, 213, 225), font=font_small)
+    draw.text((85, 792), "• User home coords kept strictly client-side", fill=(203, 213, 225), font=font_small)
+    draw.text((85, 810), "• Initial & follow-up locations live on Sighting", fill=(203, 213, 225), font=font_small)
     draw.text((85, 828), "• PK un-numbered; FK1/FK2 & UQ1/UQ2/UQ3 numbered", fill=(203, 213, 225), font=font_small)
 
     out_path = r"C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber\docs\img\erd.png"
