@@ -56,12 +56,6 @@ class AlertsFeedFragment : Fragment() {
             viewModel.refreshAlerts()
         }
 
-        binding.fabCreateAlert.setOnClickListener {
-            findNavController().navigate(
-                AlertsFeedFragmentDirections.actionAlertsFeedToCreateAlert()
-            )
-        }
-
         binding.searchInput.doAfterTextChanged { text ->
             viewModel.setSearchQuery(text?.toString().orEmpty())
         }
