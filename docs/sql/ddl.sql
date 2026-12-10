@@ -18,8 +18,6 @@ CREATE TABLE user_profile (
     email           VARCHAR(255) NOT NULL,
     avatar_url      VARCHAR(1024),
     phone_number    VARCHAR(30),
-    latitude        DOUBLE PRECISION,
-    longitude       DOUBLE PRECISION,
     created         TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -40,10 +38,6 @@ CREATE TABLE alert (
     collar_description      VARCHAR(255),
     is_microchipped         BOOLEAN NOT NULL DEFAULT FALSE,
     photo_url               VARCHAR(1024),
-    last_seen_timestamp     TIMESTAMPTZ NOT NULL,
-    last_seen_latitude      DOUBLE PRECISION NOT NULL,
-    last_seen_longitude     DOUBLE PRECISION NOT NULL,
-    last_seen_address       VARCHAR(255),
     status                  VARCHAR(30) NOT NULL DEFAULT 'ACTIVE_SEARCH'
                                CHECK (status IN ('ACTIVE_SEARCH','REUNITED','CLOSED')),
     resolution_notes        TEXT,
@@ -58,8 +52,6 @@ CREATE TABLE alert (
 CREATE UNIQUE INDEX uq_alert_external_key ON alert (external_key);
 CREATE INDEX idx_alert_owner_id          ON alert (owner_id);
 CREATE INDEX idx_alert_status           ON alert (status);
-CREATE INDEX idx_alert_last_seen_ts     ON alert (last_seen_timestamp);
-CREATE INDEX idx_alert_last_seen_coords ON alert (last_seen_latitude, last_seen_longitude);
 
 -- 3. sighting
 CREATE TABLE sighting (
@@ -68,9 +60,10 @@ CREATE TABLE sighting (
     alert_id             BIGINT  NOT NULL,
     spotter_id           BIGINT  NOT NULL,
     photo_url            VARCHAR(1024),
-    sighting_timestamp   TIMESTAMPTZ NOT NULL,
+    timestamp            TIMESTAMPTZ NOT NULL,
     latitude             DOUBLE PRECISION NOT NULL,
     longitude            DOUBLE PRECISION NOT NULL,
+    address              VARCHAR(255),
     location_description VARCHAR(255),
     direction            VARCHAR(20)
                            CHECK (direction IS NULL OR direction IN
@@ -91,5 +84,5 @@ CREATE TABLE sighting (
 CREATE UNIQUE INDEX uq_sighting_external_key ON sighting (external_key);
 CREATE INDEX idx_sighting_alert_id        ON sighting (alert_id);
 CREATE INDEX idx_sighting_spotter_id      ON sighting (spotter_id);
-CREATE INDEX idx_sighting_timestamp       ON sighting (sighting_timestamp);
+CREATE INDEX idx_sighting_timestamp       ON sighting (timestamp);
 CREATE INDEX idx_sighting_coords          ON sighting (latitude, longitude);

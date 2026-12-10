@@ -30,14 +30,14 @@ class NumberedCanvas(canvas.Canvas):
         self.setFillColor(colors.HexColor("#475569"))
 
         if self._pageNumber > 1:
-            self.drawString(36, 764, "PET AMBER · SERVER ENTITY-RELATIONSHIP SPECIFICATION (PATH B)")
+            self.drawString(36, 764, "PET AMBER · SERVER ENTITY-RELATIONSHIP SPECIFICATION")
             self.drawRightString(612 - 36, 764, "ROMAN TISSERA & KRISTEN EKEDAL")
             self.setStrokeColor(colors.HexColor("#CBD5E1"))
             self.setLineWidth(0.6)
             self.line(36, 758, 612 - 36, 758)
 
         self.setFont("Helvetica", 7.5)
-        self.drawString(36, 18, "Spring Data JPA · PostgreSQL 3NF Schema · Crow's Foot Notation (Path B · 3 Entities · Numbered Keys)")
+        self.drawString(36, 18, "Spring Data JPA · PostgreSQL 3NF Schema · Crow's Foot Notation (3 Entities · Numbered Keys)")
         page_str = f"Page {self._pageNumber} of {page_count}"
         self.drawRightString(612 - 36, 18, page_str)
         self.setStrokeColor(colors.HexColor("#CBD5E1"))
@@ -109,7 +109,7 @@ def build_pdf(filename=r"C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber
     story = []
 
     # ==================== PAGE 1 ====================
-    banner_left = Paragraph("<b>PET AMBER</b><br/><font size=8.5><b>Server Entity-Relationship Diagram (ERD) Specification · Kotlin Spring Data JPA</b></font><br/>PostgreSQL 3NF Architecture · Path B (3 Entities, Zero Many-to-Many) · Numbered Keys", title_style)
+    banner_left = Paragraph("<b>PET AMBER</b><br/><font size=8.5><b>Server Entity-Relationship Diagram (ERD) Specification · Kotlin Spring Data JPA</b></font><br/>PostgreSQL 3NF Architecture · 3 Entities, Zero Many-to-Many · Numbered Keys", title_style)
     banner_right = Paragraph("<b>Students:</b> Roman Tissera &amp; Kristen Ekedal<br/><b>Language:</b> 100% Idiomatic Kotlin<br/><b>Branch:</b> feature/entities (Slashes only)", meta_right)
     banner_tbl = Table([[banner_left, banner_right]], colWidths=[360, 180])
     banner_tbl.setStyle(TableStyle([
@@ -192,7 +192,7 @@ def build_pdf(filename=r"C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber
     # ==================== PAGE 2 ====================
     story.append(PageBreak())
 
-    story.append(Paragraph("<b>3. Mermaid ERD Source Code</b> &nbsp;&nbsp;<font size=7 color='#64748B'>(3NF Relational Grammar · Path B · Numbered Keys: PK un-numbered, FK1/FK2, UQ1..UQ3)</font>", h1_style))
+    story.append(Paragraph("<b>3. Mermaid ERD Source Code</b> &nbsp;&nbsp;<font size=7 color='#64748B'>(3NF Relational Grammar · Numbered Keys: PK un-numbered, FK1/FK2, UQ1..UQ3)</font>", h1_style))
 
     code_col1 = """erDiagram
   USER_PROFILE ||--o{ ALERT : "owns (1 : 0..*)"
@@ -207,8 +207,6 @@ def build_pdf(filename=r"C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber
     VARCHAR display_name "NOT NULL"
     VARCHAR avatar_url "NULL"
     VARCHAR phone_number "NULL"
-    DOUBLE_PRECISION latitude "NULL (non-unique)"
-    DOUBLE_PRECISION longitude "NULL (non-unique)"
     TIMESTAMPTZ created "NOT NULL DEFAULT NOW()"
   }"""
 
@@ -223,10 +221,6 @@ def build_pdf(filename=r"C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber
     VARCHAR collar_description "NULL"
     BOOLEAN is_microchipped "NOT NULL DEFAULT FALSE"
     VARCHAR photo_url "NULL (Cloud Storage)"
-    TIMESTAMPTZ last_seen_timestamp "NOT NULL"
-    DOUBLE_PRECISION last_seen_latitude "NOT NULL"
-    DOUBLE_PRECISION last_seen_longitude "NOT NULL"
-    VARCHAR last_seen_address "NULL"
     VARCHAR status "ACTIVE_SEARCH | REUNITED | CLOSED"
     TEXT resolution_notes "NULL"
     TIMESTAMPTZ created "NOT NULL"
@@ -238,11 +232,12 @@ def build_pdf(filename=r"C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber
     BIGINT alert_id FK1 "REFERENCES alert (CASCADE)"
     BIGINT spotter_id FK2 "REFERENCES user_profile (RESTRICT)"
     VARCHAR photo_url "NULL (Evidence Image)"
-    TIMESTAMPTZ sighting_timestamp "NOT NULL"
+    TIMESTAMPTZ timestamp "NOT NULL"
     DOUBLE_PRECISION latitude "NOT NULL"
     DOUBLE_PRECISION longitude "NOT NULL"
+    VARCHAR address "NULL"
     VARCHAR location_description "NULL"
-    VARCHAR direction "Enum: NORTH..STATIONARY"
+    VARCHAR direction "Enum: NORTH..UNKNOWN"
     VARCHAR direction_notes "NULL"
     TEXT notes "NULL"
     TIMESTAMPTZ created "NOT NULL"
@@ -324,7 +319,7 @@ def build_pdf(filename=r"C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber
     story.append(Spacer(1, 6))
 
     iso_text = Paragraph(
-        "<b>Multi-User Data Isolation &amp; Path B Architecture:</b> Every alert and sighting is bound to a verified Google OAuth 2.0 user profile (`user_profile_id`). Under Path B, the schema is condensed to 3 pure 3NF entities with zero many-to-many join tables: owners broadcast `Alert`s (holding pet details and initial `last_seen_*` coordinates), and nearby community members submit `Sighting`s. User `latitude`/`longitude` are stored as non-unique nullable coordinates for proximity filtering. Primary keys remain strictly un-numbered (`PK`), while foreign keys and unique constraints are numbered (`FK1`, `FK2`, `UQ1`, `UQ2`, `UQ3`). Git branch follows hierarchical slash naming (`feature/entities`).",
+        "<b>Multi-User Data Isolation &amp; 3NF Architecture:</b> Every alert and sighting is bound to a verified Google OAuth 2.0 user profile (`user_profile_id`). The schema is condensed to 3 pure 3NF entities with zero many-to-many join tables: owners broadcast `Alert`s (holding pet details and initial `last_seen_*` coordinates), and nearby community members submit `Sighting`s. User `latitude`/`longitude` are stored as non-unique nullable coordinates for proximity filtering. Primary keys remain strictly un-numbered (`PK`), while foreign keys and unique constraints are numbered (`FK1`, `FK2`, `UQ1`, `UQ2`, `UQ3`). Git branch follows hierarchical slash naming (`feature/entities`).",
         ParagraphStyle('Iso', fontName='Helvetica', fontSize=6.8, leading=8.8, textColor=colors.HexColor("#1E293B"))
     )
     iso_table = Table([[iso_text]], colWidths=[540])

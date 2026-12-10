@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -18,9 +19,11 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.petamber.app.R
 import edu.cnm.deepdive.petamber.app.databinding.FragmentCreateAlertBinding
+import edu.cnm.deepdive.petamber.app.service.session.SessionState
 import edu.cnm.deepdive.petamber.app.util.DeviceLocationHelper
 import edu.cnm.deepdive.petamber.app.util.ImageMediaHelper
 import edu.cnm.deepdive.petamber.app.util.PermissionHelper
+import edu.cnm.deepdive.petamber.app.viewmodel.AuthViewModel
 import edu.cnm.deepdive.petamber.app.viewmodel.CreateAlertViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
@@ -34,6 +37,7 @@ class CreateAlertFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: CreateAlertViewModel by viewModels()
+    private val authViewModel: AuthViewModel by activityViewModels()
     private var locationSignal: CancellationSignal? = null
 
     private val pickPhotoLauncher = registerForActivityResult(
@@ -115,7 +119,7 @@ class CreateAlertFragment : Fragment() {
             viewModel.latitude == CreateAlertViewModel.DEFAULT_LATITUDE &&
             viewModel.longitude == CreateAlertViewModel.DEFAULT_LONGITUDE
         ) {
-            fetchGps(showFeedback = false)
+            fetchGps(showFeedback = false, overwriteAddress = false)
         }
 
         binding.btnPickPhoto.setOnClickListener {
@@ -144,7 +148,7 @@ class CreateAlertFragment : Fragment() {
             PermissionHelper.ensureLocationPermission(
                 fragment = this,
                 launcher = locationPermissionLauncher,
-                onGranted = { fetchGps(showFeedback = true) }
+                onGranted = { fetchGps(showFeedback = true, overwriteAddress = true) }
             )
         }
 
@@ -157,7 +161,7 @@ class CreateAlertFragment : Fragment() {
             viewModel.latitude = lat
             viewModel.longitude = lon
             updateGpsPreview()
-            populateAddressIfBlank(lat, lon)
+            populateAddress(lat, lon, overwrite = true)
             Snackbar.make(binding.root, R.string.location_updated, Snackbar.LENGTH_SHORT).show()
         }
 
@@ -167,6 +171,11 @@ class CreateAlertFragment : Fragment() {
         }
 
         binding.btnSubmitAlert.setOnClickListener {
+            if (authViewModel.sessionState.value !is SessionState.SignedIn) {
+                Snackbar.make(view, "Please sign in with Google on the Profile tab before submitting an alert.", Snackbar.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
             val petName = binding.petNameInput.text?.toString()?.trim().orEmpty()
             val species = binding.speciesInput.text?.toString()?.trim().orEmpty()
             val colorMarkings = binding.colorMarkingsInput.text?.toString()?.trim().orEmpty()
@@ -215,7 +224,7 @@ class CreateAlertFragment : Fragment() {
         }
     }
 
-    private fun fetchGps(showFeedback: Boolean) {
+    private fun fetchGps(showFeedback: Boolean, overwriteAddress: Boolean = true) {
         locationSignal?.cancel()
         locationSignal = DeviceLocationHelper.fetchCurrentLocation(requireContext()) { coords ->
             if (_binding == null) return@fetchCurrentLocation
@@ -223,7 +232,7 @@ class CreateAlertFragment : Fragment() {
                 viewModel.latitude = coords.first
                 viewModel.longitude = coords.second
                 updateGpsPreview()
-                populateAddressIfBlank(coords.first, coords.second)
+                populateAddress(coords.first, coords.second, overwrite = overwriteAddress)
                 if (showFeedback) {
                     Snackbar.make(binding.root, R.string.location_updated, Snackbar.LENGTH_SHORT).show()
                 }
@@ -233,11 +242,11 @@ class CreateAlertFragment : Fragment() {
         }
     }
 
-    private fun populateAddressIfBlank(lat: Double, lon: Double) {
-        if (!binding.lastSeenAddressInput.text.isNullOrBlank()) return
+    private fun populateAddress(lat: Double, lon: Double, overwrite: Boolean = false) {
+        if (!overwrite && !binding.lastSeenAddressInput.text.isNullOrBlank()) return
         viewLifecycleOwner.lifecycleScope.launch {
             val address = DeviceLocationHelper.reverseGeocode(requireContext(), lat, lon)
-            if (_binding != null && !address.isNullOrBlank() && binding.lastSeenAddressInput.text.isNullOrBlank()) {
+            if (_binding != null && !address.isNullOrBlank() && (overwrite || binding.lastSeenAddressInput.text.isNullOrBlank())) {
                 binding.lastSeenAddressInput.setText(address)
             }
         }

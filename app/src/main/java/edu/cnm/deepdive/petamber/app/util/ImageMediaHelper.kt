@@ -9,6 +9,9 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
@@ -125,5 +128,22 @@ object ImageMediaHelper {
         val targetW = (bitmap.width * ratio).toInt().coerceAtLeast(1)
         val targetH = (bitmap.height * ratio).toInt().coerceAtLeast(1)
         return Bitmap.createScaledBitmap(bitmap, targetW, targetH, true)
+    }
+
+    /**
+     * Reads a persisted JPEG [uri] off the main thread into a [MultipartBody.Part]
+     * ready for future server image upload endpoints.
+     */
+    suspend fun createImageMultipart(
+        context: Context,
+        uri: Uri,
+        partName: String = "file"
+    ): MultipartBody.Part? = withContext(Dispatchers.IO) {
+        runCatching {
+            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: return@withContext null
+            val requestBody = bytes.toRequestBody("image/jpeg".toMediaType())
+            MultipartBody.Part.createFormData(partName, "pet_photo.jpg", requestBody)
+        }.getOrNull()
     }
 }
