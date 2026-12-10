@@ -20,7 +20,7 @@ def generate_png():
     # Title & Subtitle
     draw.text((800, 28), "PET AMBER · SERVER ENTITY-RELATIONSHIP DIAGRAM (ERD)", fill=(248, 250, 252), font=font_title, anchor="mt")
     draw.text((800, 62), "PostgreSQL 3NF Relational Architecture • Spring Data JPA / Kotlin • Crow's Foot Notation", fill=(148, 163, 184), font=font_subtitle, anchor="mt")
-    draw.text((800, 84), "Authors: Roman Tissera (RomanHT) & Kristen Ekedal (KEKEdal) • Path B (3 Entities, 1:0..* Relationships)", fill=(217, 119, 6), font=font_body_bold, anchor="mt")
+    draw.text((800, 84), "Authors: Roman Tissera (RomanHT) & Kristen Ekedal (KEKEdal) • 3 Entities, 1:0..* Relationships", fill=(217, 119, 6), font=font_body_bold, anchor="mt")
 
     # Connectors
     # 1. USER_PROFILE -> ALERT (owns)
@@ -106,42 +106,35 @@ def generate_png():
     draw_card(540, 520, 420, 310, (15, 118, 110), "SIGHTING (sighting)", sighting_fields)
 
     # ==================== LEGEND / NOTATION KEY ====================
-    draw.rounded_rectangle([60, 450, 460, 860], radius=8, fill=(30, 41, 59), outline=(71, 85, 105), width=1)
-    draw.text((80, 465), "RELATIONAL ARCHITECTURE & NOTATION KEY", fill=(248, 250, 252), font=font_body_bold)
-    draw.line([(80, 483), (440, 483)], fill=(71, 85, 105), width=1)
+    draw.rounded_rectangle([60, 450, 420, 742], radius=8, fill=(30, 41, 59), outline=(71, 85, 105), width=1)
+    draw.text((78, 465), "RELATIONAL ARCHITECTURE & NOTATION KEY", fill=(248, 250, 252), font=font_body_bold)
+    draw.line([(78, 483), (402, 483)], fill=(71, 85, 105), width=1)
 
-    draw.text((80, 495), "PK", fill=(56, 189, 248), font=font_body_bold)
-    draw.text((115, 495), "Primary Key (Surrogate BIGINT - un-numbered)", fill=(203, 213, 225), font=font_body)
+    draw.text((78, 495), "PK", fill=(56, 189, 248), font=font_body_bold)
+    draw.text((112, 495), "Primary Key (Surrogate BIGINT - un-numbered)", fill=(203, 213, 225), font=font_body)
 
-    draw.text((80, 517), "UQ1", fill=(245, 158, 11), font=font_body_bold)
-    draw.text((115, 517), "Unique Key 1 (Public UUID external_key)", fill=(203, 213, 225), font=font_body)
+    draw.text((78, 517), "UQ1", fill=(245, 158, 11), font=font_body_bold)
+    draw.text((112, 517), "Unique Key 1 (Public UUID external_key)", fill=(203, 213, 225), font=font_body)
 
-    draw.text((80, 539), "UQ2", fill=(245, 158, 11), font=font_body_bold)
-    draw.text((115, 539), "Unique Key 2 (OAuth Google subject key)", fill=(203, 213, 225), font=font_body)
+    draw.text((78, 539), "UQ2", fill=(245, 158, 11), font=font_body_bold)
+    draw.text((112, 539), "Unique Key 2 (OAuth Google subject key)", fill=(203, 213, 225), font=font_body)
 
-    draw.text((80, 561), "UQ3", fill=(245, 158, 11), font=font_body_bold)
-    draw.text((115, 561), "Unique Key 3 (Verified account email)", fill=(203, 213, 225), font=font_body)
+    draw.text((78, 561), "UQ3", fill=(245, 158, 11), font=font_body_bold)
+    draw.text((112, 561), "Unique Key 3 (Verified account email)", fill=(203, 213, 225), font=font_body)
 
-    draw.text((80, 583), "FK1", fill=(236, 72, 153), font=font_body_bold)
-    draw.text((115, 583), "Foreign Key 1 (owner_id, alert_id)", fill=(203, 213, 225), font=font_body)
+    draw.text((78, 583), "FK1", fill=(236, 72, 153), font=font_body_bold)
+    draw.text((112, 583), "Foreign Key 1 (owner_id, alert_id)", fill=(203, 213, 225), font=font_body)
 
-    draw.text((80, 605), "FK2", fill=(236, 72, 153), font=font_body_bold)
-    draw.text((115, 605), "Foreign Key 2 (spotter_id -> user_profile)", fill=(203, 213, 225), font=font_body)
+    draw.text((78, 605), "FK2", fill=(236, 72, 153), font=font_body_bold)
+    draw.text((112, 605), "Foreign Key 2 (spotter_id -> user_profile)", fill=(203, 213, 225), font=font_body)
 
-    draw.line([(80, 627), (440, 627)], fill=(51, 65, 85), width=1)
+    draw.line([(78, 627), (402, 627)], fill=(51, 65, 85), width=1)
 
-    draw.text((80, 639), "Crow's Foot: ||--o{ = One to Zero-or-More (3NF)", fill=(148, 163, 184), font=font_small)
-    draw.text((80, 659), "Option A: Direct Cloud Photo URLs on Alert & Sighting", fill=(148, 163, 184), font=font_small)
-    draw.text((80, 679), "Entities: 3 Production JPA Classes (Idiomatic Kotlin)", fill=(148, 163, 184), font=font_small)
-    draw.text((80, 699), "Target DB: PostgreSQL 16+ (H2 in Postgres mode)", fill=(56, 189, 248), font=font_small)
-    draw.text((80, 719), "Branching: Hierarchical Slashes (feature/entities)", fill=(245, 158, 11), font=font_small)
-
-    draw.rounded_rectangle([75, 742, 445, 845], radius=6, fill=(15, 23, 42))
-    draw.text((85, 754), "Path B Architecture Highlights:", fill=(56, 189, 248), font=font_body_bold)
-    draw.text((85, 774), "• Zero many-to-many tables (pure 1:0..* hierarchy)", fill=(203, 213, 225), font=font_small)
-    draw.text((85, 792), "• User home coords kept strictly client-side", fill=(203, 213, 225), font=font_small)
-    draw.text((85, 810), "• Initial & follow-up locations live on Sighting", fill=(203, 213, 225), font=font_small)
-    draw.text((85, 828), "• PK un-numbered; FK1/FK2 & UQ1/UQ2/UQ3 numbered", fill=(203, 213, 225), font=font_small)
+    draw.text((78, 639), "Crow's Foot: ||--o{ = One to Zero-or-More (3NF)", fill=(148, 163, 184), font=font_small)
+    draw.text((78, 659), "Option A: Direct Cloud Photo URLs on Alert & Sighting", fill=(148, 163, 184), font=font_small)
+    draw.text((78, 679), "Entities: 3 Production JPA Classes (Idiomatic Kotlin)", fill=(148, 163, 184), font=font_small)
+    draw.text((78, 699), "Target DB: PostgreSQL 16+ (H2 in Postgres mode)", fill=(56, 189, 248), font=font_small)
+    draw.text((78, 719), "Branching: Hierarchical Slashes (feature/entities)", fill=(245, 158, 11), font=font_small)
 
     out_path = r"C:\Users\Tisse\deep-dive\java-kotlin\projects\pet-amber\docs\img\erd.png"
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
